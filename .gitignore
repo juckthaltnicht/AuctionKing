@@ -1,0 +1,9 @@
+node_modules/
+dist/
+curseforge/
+# Written by dev/build.js
+AuctionKing/LICENSE.txt
+
+# Downloaded prices
+dev/data/
+AuctionKing_Data/

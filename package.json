@@ -1,0 +1,12 @@
+{
+  "name": "auctionking",
+  "private": true,
+  "description": "World of Warcraft add-on: a new auction house with live prices",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": { "node": ">=22.2" },
+  "scripts": {
+    "test": "node --test dev/test/addon.test.js",
+    "build": "node dev/build.js",
+    "art": "node dev/art.js"
+  }
+}
