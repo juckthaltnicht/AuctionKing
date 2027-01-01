@@ -4,7 +4,7 @@ local _, ns = ...
 local L = {
 	GOLD = "金", SILVER = "银", COPPER = "铜", T_NOW = "不到1分钟", T_MIN = "%d分钟", T_HOUR = "%d小时", T_DAY = "%d天", DAYS = "%d天", JUST_NOW = "刚刚", AGO = "%s前", NEVER = "从未", LOADING = "载入中 ...",
 	OK = "确定", CANCEL = "取消", CLOSE = "关闭", DELETE = "删除", BACK = "返回", ALL = "全部", NEW = "新建", REMOVE = "移除",
-	SOLD_DAY = "每日售出", S_tipSold = "每日售出数量", WEB_OLD = "这些价格已超过一小时。新价格来自扫描或其他玩家。", PAGE_home = "概览", HELLO = "你好，%s！", MY_GOLD = "你的金币", LAST_DAYS = "最近 14 天", SEE_ALL = "显示全部", TREND = "走势", PAGE_buy = "购买", PAGE_sell = "出售", PAGE_mine = "我的拍卖", PAGE_market = "市场", PAGE_craft = "制造", PAGE_lists = "购物清单", PAGE_ledger = "账本", PAGE_gear = "设置", PAGE_news = "新内容", PAGE_welcome = "欢迎",
+	SOLD_DAY = "每日售出", S_tipSold = "每日售出数量", S_web = "使用 Forever AH 每小时的价格", D_web = "需要 AuctionKing 辅助程序，无需注册。来源：Forever AH (forever-ah.com)、暴雪 Battle.net API。", WEB_OLD = "这些价格已超过一小时。新价格来自扫描、其他玩家或辅助程序。", PAGE_home = "概览", HELLO = "你好，%s！", MY_GOLD = "你的金币", LAST_DAYS = "最近 14 天", SEE_ALL = "显示全部", TREND = "走势", PAGE_buy = "购买", PAGE_sell = "出售", PAGE_mine = "我的拍卖", PAGE_market = "市场", PAGE_craft = "制造", PAGE_lists = "购物清单", PAGE_ledger = "账本", PAGE_gear = "设置", PAGE_news = "新内容", PAGE_welcome = "欢迎",
 	ITEM = "物品", AMOUNT = "数量", PRICE = "价格", CHEAPEST = "最低价", USUAL = "平时价格", OF_USUAL = "占平时", FOR_SALE = "在售", VENDOR = "商人收购价", CRAFT_COST = "制造成本", UPDATED = "更新", NOT_LISTED = "无", NOT_SEEN = "在此拍卖行从未见过",
 	TIME_LEFT = "剩余时间", BAND_SHORT = "不到30分钟", BAND_MEDIUM = "不到2小时", BAND_LONG = "不到12小时", BAND_VERYLONG = "超过12小时", STATE = "状态", TOTAL = "合计", LEVEL = "等级",
 

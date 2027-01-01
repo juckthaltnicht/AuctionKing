@@ -4,7 +4,7 @@ local _, ns = ...
 local L = {
 	GOLD = "골", SILVER = "실", COPPER = "코", T_NOW = "1분 미만", T_MIN = "%d분", T_HOUR = "%d시간", T_DAY = "%d일", DAYS = "%d일", JUST_NOW = "방금", AGO = "%s 전", NEVER = "없음", LOADING = "불러오는 중 ...",
 	OK = "확인", CANCEL = "취소", CLOSE = "닫기", DELETE = "삭제", BACK = "뒤로", ALL = "모두", NEW = "새로 만들기", REMOVE = "제거",
-	SOLD_DAY = "일일 판매량", S_tipSold = "하루 판매 개수", WEB_OLD = "이 가격은 한 시간이 넘었습니다. 새 가격은 검색이나 다른 플레이어에게서 옵니다.", PAGE_home = "개요", HELLO = "안녕하세요, %s님!", MY_GOLD = "내 골드", LAST_DAYS = "최근 14일", SEE_ALL = "모두 보기", TREND = "추세", PAGE_buy = "구매", PAGE_sell = "판매", PAGE_mine = "내 경매", PAGE_market = "시장", PAGE_craft = "제작", PAGE_lists = "구매 목록", PAGE_ledger = "장부", PAGE_gear = "설정", PAGE_news = "새 소식", PAGE_welcome = "환영합니다",
+	SOLD_DAY = "일일 판매량", S_tipSold = "하루 판매 개수", S_web = "Forever AH의 시간별 가격 사용", D_web = "AuctionKing 도우미 프로그램 필요, 가입 불필요. 출처: Forever AH (forever-ah.com), Blizzard Battle.net API.", WEB_OLD = "이 가격은 한 시간이 넘었습니다. 새 가격은 검색, 다른 플레이어 또는 도우미 프로그램에서 옵니다.", PAGE_home = "개요", HELLO = "안녕하세요, %s님!", MY_GOLD = "내 골드", LAST_DAYS = "최근 14일", SEE_ALL = "모두 보기", TREND = "추세", PAGE_buy = "구매", PAGE_sell = "판매", PAGE_mine = "내 경매", PAGE_market = "시장", PAGE_craft = "제작", PAGE_lists = "구매 목록", PAGE_ledger = "장부", PAGE_gear = "설정", PAGE_news = "새 소식", PAGE_welcome = "환영합니다",
 	ITEM = "아이템", AMOUNT = "수량", PRICE = "가격", CHEAPEST = "최저가", USUAL = "평소 가격", OF_USUAL = "평소 대비", FOR_SALE = "판매 중", VENDOR = "상인 매입가", CRAFT_COST = "제작 비용", UPDATED = "갱신", NOT_LISTED = "없음", NOT_SEEN = "이 경매장에서 본 적 없음",
 	TIME_LEFT = "남은 시간", BAND_SHORT = "30분 미만", BAND_MEDIUM = "2시간 미만", BAND_LONG = "12시간 미만", BAND_VERYLONG = "12시간 이상", STATE = "상태", TOTAL = "합계", LEVEL = "레벨",
 

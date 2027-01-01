@@ -21,12 +21,14 @@ A new auction house for World of Warcraft: one modern window for buying, selling
 - **Eight themes** with their own pictures and colors
 - **Upgrades:** gear for sale that makes you better, if you also use the add-on Forever Leveling BiS
 - **Live prices:** players with this add-on in the same auction house share every scan with each other, wherever they are in the world. Friends and groups connect players on different servers. You can limit this to your guild or switch it off.
+- **The newest prices always win:** your own scan, the scan of another player, or the hourly list of [Forever AH](https://forever-ah.com). That list needs the optional [companion program](#hourly-prices-anywhere).
 - **Prices in tooltips**, everywhere in the game
 - **Settings** for almost everything, including every warning
 - **10 languages**: English, German, French, Spanish, Italian, Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese
 
 | | |
 | --- | --- |
+| ![Buying with categories on the left](docs/categories.png) | ![One of the eight themes](docs/theme.png) |
 | ![Offers and price history of an item](docs/buy.png) | ![Selling several items](docs/sell.png) |
 | ![The market with deals](docs/market.png) | ![Crafting costs and profit](docs/crafting.png) |
 
@@ -50,8 +52,24 @@ AuctionKing is made for **WoW Forever**.
 | `/ak <item>` | Searches for an item |
 | `/ak news` | Shows what is new |
 | `/ak sync` | Shows who is connected and how |
+| `/ak data` | Shows whether the hourly prices arrive |
 
 A button in the window takes you back to the standard auction house at any time.
+
+## Hourly prices, anywhere
+
+Add-ons cannot reach the internet. A small optional program for Windows gets the prices of your auction house from [Forever AH](https://forever-ah.com) once an hour and puts them where AuctionKing can load them while you play, also far away from the auction house. There is no account, no key and nothing to install.
+
+1. Log in once with AuctionKing and log out again, so that the program knows your auction house.
+2. Download `AuctionKing-Companion-<version>.zip` from the [latest release](https://github.com/juckthaltnicht/AuctionKing/releases/latest) and unpack it anywhere.
+3. Double-click `AuctionKing-Companion.cmd` and leave the window open. Minimized is fine.
+4. The first time only: close the game completely and start it again.
+
+One player running it is enough: AuctionKing passes the prices on to all connected players as long as that player is online. If nobody runs it, prices come from scans, as before. Blizzard publishes a new list about once an hour, so the prices are usually not much older than that.
+
+The program is a [readable script](Companion/AuctionKing-Companion.ps1). It only reads from forever-ah.com and only writes into the folders `AuctionKing_Live1` to `12` next to the add-on. It sends nothing about you or your characters. Delete these folders to remove it.
+
+**Source of the hourly prices:** [Forever AH](https://forever-ah.com), data: Blizzard Battle.net API. AuctionKing is not affiliated with Forever AH.
 
 ## Build it yourself
 
@@ -62,13 +80,15 @@ npm run build
 npm test
 ```
 
-`npm run build` writes the finished package to `dist/AuctionKing-<version>.zip`.
+`npm run build` writes the add-on to `dist/AuctionKing-<version>.zip` and the companion program to its own ZIP next to it.
 
 | Path | Content |
 | --- | --- |
 | `AuctionKing/` | The add-on: Lua code, translations and textures |
+| `Companion/` | The optional program for the hourly prices |
 | `dev/art.js` | Draws all textures, icons and the logo (`npm run art`) |
 | `dev/build.js` | Builds the package |
+| `dev/data.js` | Builds an optional add-on with 30 days of history from Forever AH. The prices are not part of this repository. |
 | `dev/release.js`, `.github/workflows/` | Release every new version |
 | `dev/test/` | Tests in a stand-in for the game client. `shots.js` draws the pictures of this page and needs Microsoft Edge. |
 
@@ -87,6 +107,7 @@ AuctionKing ist ein neues Auktionshaus für WoW Forever: Kaufen, Verkaufen, Prei
 - **Installieren:** Lade die ZIP-Datei unter **Releases** herunter und entpacke sie nach `World of Warcraft\_forever_\Interface\AddOns`. Schalte andere Auktionshaus-Add-ons aus. Das Fenster öffnet sich bei jedem Auktionator, sonst mit `/ak`.
 - **Verkaufen:** Markiere mehrere Gegenstände und stell sie nacheinander ein. Bringt der Händler oder das Entzaubern mehr, warnt dich das Add-on.
 - **Alarm:** Leg einen Wunschpreis fest und du bekommst Bescheid, sobald es so viel oder weniger kostet.
-- **Live-Preise:** Spieler mit diesem Add-on teilen ihre Preise. Das lässt sich auf die Gilde begrenzen oder abschalten.
+- **Live-Preise:** Spieler mit diesem Add-on teilen ihre Preise. Das lässt sich auf die Gilde begrenzen oder abschalten. Die neuesten Preise gewinnen immer.
+- **Stündliche Preise, auch im Wald:** Das optionale Begleitprogramm holt sie von [Forever AH](https://forever-ah.com) (Daten: Blizzard Battle.net API), ohne Anmeldung und ohne Schlüssel. Lade `AuctionKing-Companion-<Version>.zip` unter **Releases** herunter, entpacke sie, starte `AuctionKing-Companion.cmd` und lass das Fenster offen. Beim ersten Mal WoW danach einmal ganz neu starten. Es reicht, wenn ein Spieler es laufen hat.
 - **Sicher:** Ohne deinen Klick wird nichts gekauft, verkauft oder zurückgeholt.
 - **Lizenz:** Du darfst AuctionKing verändern, weitergeben und hochladen, solange es nicht kommerziell ist.

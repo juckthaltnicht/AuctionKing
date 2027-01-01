@@ -68,6 +68,9 @@ SlashCmdList.AUCTIONKING = function(input)
 		if ns.AH.open then ns.Scan.Full(true) else ns.Say(ns.L.NEED_AH) end
 	elseif command == "sync" then
 		ns.Sync.Report()
+	elseif command == "data" then
+		if rest == "test" then ns.Web.Look(true) end
+		ns.Web.Report()
 	elseif command == "news" then
 		ns.UI.Open("news")
 	elseif command == "help" then

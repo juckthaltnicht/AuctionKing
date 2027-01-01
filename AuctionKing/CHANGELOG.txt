@@ -1,3 +1,9 @@
+1.5.0
+- Hourly prices of Forever AH come in while you play, wherever you are. They need the optional companion program for Windows, without an account. One player running it is enough for all who are connected.
+- The newest prices always win: your scan, the scan of another player, or Forever AH.
+- Sales per day and usual prices are there from the start with the hourly prices.
+- Items that are sold out no longer stay listed after a complete list from another player.
+
 1.4.0
 - The live sync works: players find each other within seconds and share every scan, also with somebody in the forest.
 - The complete scan is read faster and runs in the background.

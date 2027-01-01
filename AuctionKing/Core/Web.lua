@@ -1,11 +1,15 @@
--- Takes over the hourly prices of Blizzard's official Battle.net API. A price list from there counts like a complete
--- scan: newer prices from the player or from others stay, and the live sync only has to carry what changed after it.
-
+-- Takes over the hourly prices of Forever AH (forever-ah.com, data: Blizzard Battle.net API). A list from there counts
+-- like a complete scan made at that time, so the newest always wins: an own scan, one of another player, or this list.
+--
+-- Add-ons cannot reach the internet. The small program in the folder Companion of the project writes the new prices of
+-- every hour into the add-ons AuctionKing_Live1, 2, ... They are loaded on demand, one after the other, because the
+-- game runs the files of an add-on only once until the next /reload. Whoever has them passes the prices on (Sync).
 local _, ns = ...
+
 local Web = {}
 ns.Web = Web
 local P = ns.Prices
-Web.SOURCE = "Blizzard"
+Web.SOURCE = "Forever AH"
 
 -- The numbers Blizzard gives the auction houses, by rule set (game mode of the realm) and faction
 local HOUSES = {
@@ -22,14 +26,13 @@ function Web.House()
 end
 
 -- Line: id:min:market:count:usual:sold:known days,market,count;...   sold: ten times the pieces sold per day
--- usual, sold, known and the days are 0 or missing, Blizzard does not name them.
--- live = true: prices of Blizzard. Anything else is not taken: AuctionKing_Data of older versions had another source.
+-- min 0: not for sale at the moment.   live = true: from the companion, without days
 function Web.Load()
 	local id = Web.House()
 	local all = ns.db.web and type(AuctionKingData) == "table" and AuctionKingData
 	local data = all and id and all[id]
 	local house = P.house
-	if type(data) ~= "table" or not data.live or type(data.text) ~= "string" or type(data.at) ~= "number" or data.at > ns.Now() + 3600 then return end
+	if type(data) ~= "table" or type(data.text) ~= "string" or type(data.at) ~= "number" or data.at > ns.Now() + 300 then return end
 	-- The same prices can come again with more history: built says when the file was written.
 	local built = tonumber(data.built) or data.at
 	if house.built and house.built >= built then return end
@@ -37,9 +40,9 @@ function Web.Load()
 	Web.busy = house
 	local lines = {}
 	for line in data.text:gmatch("[^\n]+") do lines[#lines + 1] = line end
-	all[id] = nil -- the text is large
+	if data.live then all[id] = nil end -- the text is large
 	local found = {}
-	local usuals, solds = house.usual or {}, house.sold or {}
+	local usuals, solds = data.live and house.usual or {}, data.live and house.sold or {}
 	local function free()
 		Web.busy = nil
 		if Web.again then Web.again = nil Web.Load() end
@@ -69,14 +72,76 @@ function Web.Load()
 	end)
 end
 
-local HOUR = 3600
+--------------------------------------------------------------------------------
+-- New prices while the game runs
+--------------------------------------------------------------------------------
 
--- Older than an hour, although a scan or other players could have brought something newer
+local SLOTS, SLOT = 12, "AuctionKing_Live"
+local HOUR, DELAY = 3600, 540 -- a new list every hour, some minutes later the companion has written it
+local nextTry, misses = 0, 0
+
+local function slot()
+	local C = C_AddOns
+	if not (C and C.LoadAddOn and C.DoesAddOnExist and C.IsAddOnLoaded) then return end
+	for i = 1, SLOTS do
+		local name = SLOT .. i
+		if C.DoesAddOnExist(name) and not C.IsAddOnLoaded(name) then return name end
+	end
+end
+
+-- Older than an hour, although the companion or other players could have brought something newer
 function Web.Old() return P.house ~= nil and P.house.at > 0 and ns.Now() - P.house.at > HOUR end
+
+-- Is there probably a list that is newer than what I have? One try costs one of the slots.
+local function due(now, house)
+	local web = house.web
+	if not web then return true end
+	local hours = math.floor((now - DELAY - web) / HOUR) -- lists made since then
+	if hours < 1 then return false end
+	-- Now and then also without need: the usual prices and the sales per day only come from there.
+	return house.at < web + hours * HOUR or hours >= 6
+end
+-- test: the player wants to see whether it works
+function Web.Look(test)
+	if not ns.db.web or InCombatLockdown() or Web.busy or ns.Scan.kind or P.key ~= P.HomeKey() or not Web.House() then return end
+	local now, house = ns.Now(), P.house
+	if test ~= true and (GetTime() < nextTry or not due(now, house)) then return end
+	local name = slot()
+	if not name then return end
+	local id, before = Web.House(), type(AuctionKingData) == "table" and AuctionKingData[Web.House()] or nil
+	local ok, loaded, reason = pcall(C_AddOns.LoadAddOn, name)
+	Web.tried = { name = name, at = now, reason = not ok and "error" or not loaded and tostring(reason) or nil }
+	local data = type(AuctionKingData) == "table" and AuctionKingData[id]
+	if type(data) == "table" and data ~= before then Web.tried.data = data.at end
+	if ok and loaded and type(data) == "table" and data ~= before and type(data.at) == "number" and data.at > (house.web or 0) then
+		misses, nextTry = 0, GetTime() + 300
+		Web.Load()
+	else
+		-- The companion does not run, or the site has nothing new yet: ask less and less often.
+		misses = misses + 1
+		nextTry = GetTime() + math.min(4 * HOUR, 300 * 3 ^ misses)
+	end
+end
 
 -- A line for the player if the prices are old, otherwise nil
 function Web.Note()
 	if Web.Old() then return ns.L.WEB_OLD end
+end
+
+-- For questions: /ak data
+function Web.Report()
+	local C, there, used = C_AddOns, 0, 0
+	for i = 1, SLOTS do
+		if C.DoesAddOnExist and C.DoesAddOnExist(SLOT .. i) then
+			there = there + 1
+			if C.IsAddOnLoaded(SLOT .. i) then used = used + 1 end
+		end
+	end
+	ns.Say(("%s: %s (house %s), all prices: %s"):format(Web.SOURCE, ns.Ago(P.house.web), tostring(Web.House()), ns.Ago(P.house.at)))
+	if not due(ns.Now(), P.house) then print("  nothing newer to expect yet. /ak data test loads anyway") end
+	print(("  live slots: %d, used until the next /reload: %d"):format(there, used))
+	local t = Web.tried
+	if t then print(("  last try: %s, %s, %s"):format(t.name, ns.Ago(t.at), t.data and "prices from " .. ns.Ago(t.data) or t.reason or "nothing new in it")) end
 end
 
 -- Pieces sold per day, nil if unknown
@@ -88,7 +153,10 @@ end
 function Web.Text(sold) return sold >= 10 and ns.Number(math.floor(sold + 0.5)) or tostring(sold) end
 
 function Web.Start()
-	-- Versions before 1.4.0 had another source. Its time says nothing about the prices of Blizzard.
+	-- The time of another source says nothing about this one.
 	for _, h in pairs(ns.db.houses) do if type(h) == "table" and h.source ~= Web.SOURCE then h.web, h.built = nil, nil end end
 	Web.Load()
+	ns.Listen("SETTING", function(key, value) if key == "web" and value then Web.Load() end end)
+	C_Timer.After(6, Web.Look)
+	C_Timer.NewTicker(30, Web.Look)
 end

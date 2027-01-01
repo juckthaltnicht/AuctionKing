@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.info.outputs.version }}
-        run: gh release create "v$VERSION" "dist/AuctionKing-$VERSION.zip" --target "$GITHUB_SHA" --title "AuctionKing $VERSION" --notes-file dist/notes.md
+        run: gh release create "v$VERSION" "dist/AuctionKing-$VERSION.zip" "dist/AuctionKing-Companion-$VERSION.zip" --target "$GITHUB_SHA" --title "AuctionKing $VERSION" --notes-file dist/notes.md
       - name: CurseForge upload
         if: vars.CF_PROJECT_ID != '' && (steps.info.outputs.new == 'true' || inputs.curseforge)
         env:

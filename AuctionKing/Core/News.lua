@@ -3,6 +3,19 @@ local _, ns = ...
 
 ns.News = {
 	{
+		version = "1.5.0",
+		enUS = { "Hourly prices of Forever AH come in while you play, wherever you are. They need the optional companion program for Windows, no account.", "The newest prices always win: your scan, the scan of another player, or Forever AH.", "Items that are sold out no longer stay listed after a list from another player." },
+		deDE = { "Stündliche Preise von Forever AH kommen beim Spielen an, egal wo du bist. Dafür braucht es das optionale Begleitprogramm für Windows, ohne Anmeldung.", "Die neuesten Preise gewinnen immer: dein Scan, der Scan eines anderen Spielers oder Forever AH.", "Ausverkaufte Gegenstände bleiben nach einer Liste von einem anderen Spieler nicht mehr stehen." },
+		frFR = { "Les prix horaires de Forever AH arrivent pendant le jeu, où que vous soyez. Il faut le programme compagnon facultatif pour Windows, sans inscription.", "Les prix les plus récents l'emportent toujours : votre scan, celui d'un autre joueur ou Forever AH.", "Les objets épuisés ne restent plus affichés après une liste d'un autre joueur." },
+		esES = { "Los precios de Forever AH llegan cada hora mientras juegas, estés donde estés. Hace falta el programa auxiliar opcional para Windows, sin registro.", "Siempre ganan los precios más nuevos: tu escaneo, el de otro jugador o Forever AH.", "Los objetos agotados ya no siguen en la lista tras recibir la de otro jugador." },
+		itIT = { "I prezzi orari di Forever AH arrivano mentre giochi, ovunque tu sia. Serve il programma di supporto facoltativo per Windows, senza registrazione.", "Vincono sempre i prezzi più recenti: la tua scansione, quella di un altro giocatore o Forever AH.", "Gli oggetti esauriti non restano più in elenco dopo una lista di un altro giocatore." },
+		ptBR = { "Os preços do Forever AH chegam de hora em hora enquanto você joga, onde quer que esteja. É preciso o programa auxiliar opcional para Windows, sem cadastro.", "Os preços mais novos sempre vencem: a sua varredura, a de outro jogador ou o Forever AH.", "Itens esgotados não ficam mais na lista depois de receber a de outro jogador." },
+		ruRU = { "Ежечасные цены Forever AH приходят во время игры, где бы вы ни были. Нужна дополнительная программа-помощник для Windows, без регистрации.", "Всегда побеждают самые новые цены: ваше сканирование, сканирование другого игрока или Forever AH.", "Распроданные предметы больше не остаются в списке после получения списка от другого игрока." },
+		koKR = { "어디에 있든 게임 중에 Forever AH의 시간별 가격이 들어옵니다. 선택 사항인 Windows용 도우미 프로그램이 필요하며 가입은 필요 없습니다.", "항상 가장 새로운 가격이 적용됩니다: 내 검색, 다른 플레이어의 검색 또는 Forever AH.", "다른 플레이어의 목록을 받은 뒤 품절된 아이템이 더 이상 남아 있지 않습니다." },
+		zhCN = { "无论你在哪里，游戏时都会收到 Forever AH 每小时的价格。需要可选的 Windows 辅助程序，无需注册。", "始终以最新价格为准：你的扫描、其他玩家的扫描或 Forever AH。", "收到其他玩家的完整列表后，已售罄的物品不再留在列表中。" },
+		zhTW = { "無論你在哪裡，遊戲時都會收到 Forever AH 每小時的價格。需要可選的 Windows 輔助程式，無需註冊。", "始終以最新價格為準：你的掃描、其他玩家的掃描或 Forever AH。", "收到其他玩家的完整清單後，已售罄的物品不再留在清單中。" },
+	},
+	{
 		version = "1.4.0",
 		enUS = { "The live sync works: players find each other within seconds and share every scan, also with somebody in the forest.", "The complete scan is read faster and runs in the background.", "Categories on the left when buying: bags, soul bags and everything else with one click.", "With the add-on Mastercraft: its shopping list and scan in the AuctionKing window.", "Eight themes with their own pictures and colors." },
 		deDE = { "Der Live-Abgleich funktioniert: Spieler finden sich in Sekunden und teilen jeden Scan, auch mit jemandem im Wald.", "Der komplette Scan wird schneller gelesen und läuft im Hintergrund.", "Kategorien links beim Kaufen: Taschen, Seelentaschen und alles andere mit einem Klick.", "Mit dem Add-on Mastercraft: Einkaufsliste und Scan direkt im Fenster von AuctionKing.", "Acht Designs mit eigenen Bildern und Farben." },

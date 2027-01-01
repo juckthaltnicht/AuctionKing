@@ -1,4 +1,4 @@
-AuctionKing 1.4.0
+AuctionKing 1.5.0
 
 A new auction house window for World of Warcraft. It opens by itself at every auctioneer.
 
@@ -11,6 +11,9 @@ A new auction house window for World of Warcraft. It opens by itself at every au
 Switch off other auction house add-ons, otherwise several windows open.
 The game hands out the complete price list once every 15 minutes per account. A quick scan fills the gaps.
 Prices and quantities are shared with other players of the same auction house who have this add-on and are online.
+The newest prices always win: your own scan, the scan of another player, or the hourly list of Forever AH.
+That list comes in with the optional companion program for Windows, see the project page on GitHub. No account is needed. One player running it is enough for all who are connected.
+Source of the hourly prices: Forever AH (forever-ah.com), Blizzard Battle.net API.
 Friends and group members get them directly, which also connects players on different servers.
 You can limit the sharing to your guild or switch it off in the settings.
 With the add-on Forever Leveling BiS installed, the page Upgrades lists gear for sale that makes you better. The rating comes from its public interface.

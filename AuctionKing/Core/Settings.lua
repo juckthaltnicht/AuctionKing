@@ -39,6 +39,7 @@ ns.SettingsPage = {
 	{ "slider", "quickEvery", 2, 60, show = "quickScan" },
 	{ "menu", "speed", { 1, 2, 3 }, "SPEED_" },
 	{ "toggle", "scanChat" },
+	{ "toggle", "web", desc = true },
 	{ "header", "SYNC" },
 	{ "menu", "sync", { "all", "guild", "off" }, "SYNC_" },
 	{ "toggle", "syncFriends", desc = true, show = "sync=all" },

@@ -363,7 +363,7 @@ local function passOn(from)
 		end
 	end
 end
-ns.Listen("WEB", function() passOn() end) -- new prices of the API came in
+ns.Listen("WEB", function() passOn() end) -- a new list of Forever AH came in
 
 local receive = {}
 
@@ -435,11 +435,12 @@ function receive.D1(carrier, sender, at, rest)
 	local key = ("%s|%x|%x|%d"):format(sender, at, since, of)
 	local c = coming[key]
 	if not c then
-		c = { parts = {}, n = 0, of = of }
+		c = { parts = {}, n = 0, of = of, ids = {} }
 		coming[key] = c
 	end
 	c.last = GetTime()
-	if c.parts[part] or not unpackPrices(data, take(at)) then return end
+	local put = take(at)
+	if c.parts[part] or not unpackPrices(data, function(id, ...) c.ids[id] = true put(id, ...) end) then return end
 	c.parts[part], c.n = true, c.n + 1
 	progress()
 	changed()
@@ -448,6 +449,8 @@ function receive.D1(carrier, sender, at, rest)
 		progress()
 		-- Complete: the picture of the house is now as new as the one of the sender, if nothing in between is missing.
 		if P.house.at >= since - MARGIN then
+			-- The whole list names only what is for sale. Everything else I still had as offered is sold out.
+			if since == 0 then P.Each(function(id, r) if r.count > 0 and not c.ids[id] then P.Put(id, 0, 0, 0, at) end end) end
 			P.house.at, P.house.by = at, short(sender)
 			Sync.last = { at = at, name = short(sender) }
 			if ns.db.syncChat then ns.Say(ns.L.SYNC_GOT:format(short(sender), ns.Ago(at))) end

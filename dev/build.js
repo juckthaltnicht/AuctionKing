@@ -17,4 +17,9 @@ for (const l of toc.split('\n').map((s) => s.trim()).filter((s) => s && s[0] !==
 const data = zip(files.map((f) => ({ name: path.relative(root, f).replace(/\\/g, '/'), data: new Uint8Array(fs.readFileSync(f)) })), (d) => new Uint8Array(zlib.deflateRawSync(d, { level: 9 })));
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 const out = path.join(root, 'dist', `AuctionKing-${version}.zip`); fs.writeFileSync(out, data);
+
+// The companion is its own download: CurseForge takes no scripts, so it must never get into the add-on.
+const tool = path.join(root, 'Companion'), parts = fs.readdirSync(tool).filter((f) => /\.(ps1|cmd|txt)$/.test(f));
+const crlf = (b) => new Uint8Array(Buffer.from(b.toString('latin1').replace(/\r?\n/g, '\r\n'), 'latin1')); // Windows wants its line ends, wherever this is built
+fs.writeFileSync(path.join(root, 'dist', `AuctionKing-Companion-${version}.zip`), zip(parts.map((f) => ({ name: 'AuctionKing-Companion/' + f, data: crlf(fs.readFileSync(path.join(tool, f))) })), (d) => new Uint8Array(zlib.deflateRawSync(d, { level: 9 }))));
 console.log(out, files.length + ' files', (data.length / 1024).toFixed(0) + ' KB');
