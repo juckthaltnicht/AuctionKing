@@ -130,7 +130,7 @@ function ns.LoadSettings()
 	end
 	if not db.theme and db.accent == "f5b83d" then db.accent = nil end -- the default before there were themes
 	for key, value in pairs(ns.DEFAULTS) do if not check(key, db[key]) then db[key] = value end end
-	for _, key in ipairs({ "houses", "names", "lists", "money", "vendor", "recipes", "sell", "levels", "wishes", "hidden", "trace" }) do if type(db[key]) ~= "table" then db[key] = {} end end
+	for _, key in ipairs({ "houses", "names", "lists", "money", "vendor", "recipes", "sell", "levels", "wishes", "hidden", "trace", "scans" }) do if type(db[key]) ~= "table" then db[key] = {} end end
 	if db.locale ~= GetLocale() then db.names, db.locale = {}, GetLocale() end -- names are stored in the language of the game
 end
 

@@ -38,3 +38,7 @@ test('a search of the player stops the quick scan, what was read stays, the comp
 test('what is sold out at the end of the quick scan is known as sold out', () => {
   const w = up(); used(w); w.openAH(); w.wait(8); w.closeAH(); w.ah.offers = w.ah.offers.filter((o) => o.id !== 13468); w.wait(120); used(w); lua(w, 'ns.db.quickEvery = 1'); w.openAH(); w.wait(8); assert.equal(lua(w, 'return ns.Prices.Get(13468).count'), 0); assert.ok(lua(w, 'return ns.Prices.Get(2589).count') > 0);
 });
+test('every scan leaves a note of what became of it', () => {
+  const { client, bytes, Lua } = require('./wow.js'), w = client(); w.start(); w.wait(1); w.openAH(); w.wait(40);
+  const notes = Lua.R.one(w.lua(bytes('return table.concat(AuctionKingDB.scans, "\\n")'))); assert.match(notes, /full list asked\n.*full list read: \d+ rows.*\n.*full scan done/);
+});

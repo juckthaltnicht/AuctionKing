@@ -9,11 +9,15 @@ ns.Scan = Scan
 local A = C_AuctionHouse
 local EVERY = 900 + 5
 
+-- What became of each scan, kept in the saved variables to find out why one was slow
+local function note(...) ns.Note(ns.db.scans, ...) end
+
 local run -- a table per scan, so late answers of an old one are recognised
 
 -- Another add-on may have asked; the 15 minutes count for all of them.
 function Scan.Hook()
 	hooksecurefunc(A, "ReplicateItems", function()
+		if not Scan.asking then note("full list asked by another add-on, last one", ns.Now() - (ns.db.fullAsked or 0), "s ago") end
 		ns.db.fullAsked = ns.Now()
 		if Scan.asking or not ns.AH.open or Scan.kind == "full" then return end
 		-- Another add-on asked: its answer is read here, too.
@@ -34,6 +38,7 @@ local function finish(found, items)
 	Scan.saving = true
 	ns.Prices.PutAll(found, at, "", function()
 		if run ~= me then return end
+		if not quiet then note(kind, "scan done,", items, "rows or items,", me.asked and ("%.1f"):format(GetTime() - me.asked) or "?", "s") end
 		run, Scan.kind, Scan.saving, Scan.manual = nil, nil, nil, nil
 		Scan.lastEnd = GetTime()
 		status(1)
@@ -49,6 +54,7 @@ end
 function Scan.Stop(why)
 	if not Scan.kind then return end
 	local kind = Scan.kind
+	if not Scan.quiet then note(kind, "scan stopped after", run and run.asked and ("%.1f"):format(GetTime() - run.asked) or "?", "s,", run and run.reading and "while reading" or "before reading,", why or "") end
 	run, Scan.kind, Scan.saving, Scan.manual = nil, nil, nil, nil
 	Scan.lastEnd = GetTime()
 	if kind == "quick" and ns.AH.BrowseMode() == "scan" then ns.AH.EndBrowse() end
@@ -62,7 +68,7 @@ end
 
 local function read(me)
 	local n = A.GetNumReplicateItems()
-	if n == 0 then Scan.Quick() return end
+	if n == 0 then note("full list empty") Scan.Quick() return end
 	me.reading = true
 	local began = GetTime()
 	local levels, names, missing, items, unnamed = {}, ns.db.names, 0, 0, {}
@@ -124,13 +130,14 @@ local function read(me)
 		end
 		if i % 5000 == 0 then status(0.1 + 0.7 * i / n) end
 	end, function()
+		if missing > n * 0.05 then note("full list incomplete:", missing, "of", n, "rows missing") end
 		if missing > n * 0.05 then -- an incomplete answer would make items look sold out
 			if me.settled then Scan.Quick() return end
 			me.reading = nil -- the rest is still coming
 			Scan.Settle(me)
 			return
 		end
-		ns.Trace("scan read", n, "rows,", missing, "missing, answer after", ("%.1f"):format(me.first - me.asked), "s, read in", ("%.1f"):format(GetTime() - began), "s")
+		note("full list read:", n, "rows,", missing, "missing, answer after", ("%.1f"):format(me.first - me.asked), "s, read in", ("%.1f"):format(GetTime() - began), "s")
 		local ids, found = {}, {}
 		for id in pairs(levels) do ids[#ids + 1] = id end
 		ns.Work(#ids, function(i)
@@ -144,7 +151,12 @@ function Scan.Full(manual)
 	if Scan.kind or not ns.AH.open then return end
 	Scan.manual = manual
 	local wait = Scan.Wait()
-	if wait > 0 then Scan.Quick() return end
+	if wait > 0 then
+		if manual then note("full list not before", wait, "s, quick scan instead") end
+		Scan.Quick()
+		return
+	end
+	note("full list asked")
 	Scan.Await({ asked = GetTime() })
 	ns.db.fullAsked = ns.Now()
 	Scan.asking = true
@@ -157,6 +169,7 @@ function Scan.Await(me)
 	C_Timer.After(20, function()
 		if run == me and not me.reading then
 			me.settled = true
+			if not me.last then note("no answer to the full list in 20 s") end
 			if me.last then read(me) elseif me.foreign then Scan.Stop() else Scan.kind = nil Scan.Quick() end
 		end
 	end)
@@ -188,7 +201,7 @@ end
 -- quiet: one of the many rounds of the bargain alarm
 function Scan.Quick(quiet)
 	if not ns.AH.open then Scan.Stop() return end
-	local me = { found = {}, items = 0, pages = 0, last = GetTime(), at = ns.Now() }
+	local me = { found = {}, items = 0, pages = 0, last = GetTime(), asked = GetTime(), at = ns.Now() }
 	run, Scan.kind, Scan.quiet = me, "quick", quiet
 	status(0.05)
 	ns.AH.Browse("scan", { searchString = "" })

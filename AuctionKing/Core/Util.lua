@@ -62,8 +62,9 @@ function ns.Work(n, step, done, alive, every, fast)
 end
 
 -- The last steps of posting, kept in the saved variables to find out why an auction was not created.
-function ns.Trace(...)
-	local t, parts = ns.db.trace, {}
+function ns.Trace(...) ns.Note(ns.db.trace, ...) end
+function ns.Note(t, ...)
+	local parts = {}
 	for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
 	t[#t + 1] = date("%d.%m. %H:%M:%S ") .. table.concat(parts, " ")
 	while #t > 80 do table.remove(t, 1) end
