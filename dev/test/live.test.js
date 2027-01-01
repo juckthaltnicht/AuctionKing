@@ -18,6 +18,13 @@ test('in the forest the prices of the last hour come in on their own, one slot p
   w.wait(3000); assert.equal(w.slotsUsed.size, 1, 'nothing newer to expect yet'); w.file = { at: w.file.at + 3600, price: 600 }; w.wait(700); assert.deepEqual(price(w, 14047), [600, 9]); assert.equal(w.slotsUsed.size, 2); assert.equal(lua(w, 'return WEB'), 2);
   assert.equal(lua(w, 'return AuctionKingData[110]'), undefined, 'the text is given back');
 });
+test('a list that comes a little late is there a few minutes later, not a quarter of an hour', () => {
+  // As on 1 January 2027: made 65 minutes after the last one, written six minutes after that. The look at 69 minutes is too early.
+  const w = up(12, (w) => { w.file = { at: now(w) - 600, price: 500 }; }), first = w.file.at; w.wait(10); while (now(w) < first + 71 * 60) w.wait(10);
+  assert.equal(w.slotsUsed.size, 2, 'looked too early'); assert.deepEqual(price(w, 14047), [500, 9]); w.file = { at: first + 65 * 60, price: 600 }; w.wait(180);
+  assert.deepEqual(price(w, 14047), [600, 9]); assert.equal(w.slotsUsed.size, 3);
+});
+test('the age is shown in minutes for up to two hours', () => { const w = up(0), ago = (m) => lua(w, `return ns.Ago(ns.Now() - ${m * 60})`); assert.match(ago(20), /20/); assert.match(ago(113), /113/); assert.match(ago(121), /\b2\b/); });
 test('without the companion hardly a slot is used, and the player is told that the prices are old', () => {
   const w = up(12, (w) => { w.file = { at: now(w) - 7200, price: 500 }; }); w.wait(20); assert.deepEqual(price(w, 14047), [500, 9]); assert.ok(lua(w, 'return ns.Web.Note()')); w.wait(4 * 3600); assert.ok(w.slotsUsed.size <= 5, w.slotsUsed.size + ' slots'); assert.equal(lua(w, 'return WEB'), 1);
 });

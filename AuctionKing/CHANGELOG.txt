@@ -1,3 +1,7 @@
+1.6.1
+- Hourly prices that come in a few minutes later than usual no longer have to wait for up to 15 minutes.
+- The age of prices is shown in minutes for up to two hours. So far, 1 h could also mean almost two.
+
 1.6.0
 - AuctionKing asks once whether you want hourly prices and shows you how in three steps.
 - The overview and the settings show whether the hourly prices arrive.

@@ -119,7 +119,7 @@ function ns.Day(t) return math.floor((t or ns.Now()) / 86400) end
 function ns.Span(seconds)
 	local L, m = ns.L, math.floor(seconds / 60)
 	if m < 1 then return L.T_NOW end
-	if m < 60 then return L.T_MIN:format(m) end
+	if m < 120 then return L.T_MIN:format(m) end -- "1 h" could mean almost two
 	if m < 2880 then return L.T_HOUR:format(math.floor(m / 60)) end
 	return L.T_DAY:format(math.floor(m / 1440))
 end

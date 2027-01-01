@@ -3,6 +3,19 @@ local _, ns = ...
 
 ns.News = {
 	{
+		version = "1.6.1",
+		enUS = { "Hourly prices that come in a few minutes later than usual no longer have to wait for up to 15 minutes.", "The age of prices is shown in minutes for up to two hours. So far, 1 h could also mean almost two." },
+		deDE = { "Stündliche Preise, die ein paar Minuten später kommen als sonst, lassen nicht mehr bis zu 15 Minuten auf sich warten.", "Das Alter der Preise steht bis zwei Stunden in Minuten da. Bisher konnte 1 Std. auch fast zwei bedeuten." },
+		frFR = { "Les prix horaires qui arrivent quelques minutes plus tard que d'habitude ne se font plus attendre jusqu'à 15 minutes.", "L'âge des prix s'affiche en minutes jusqu'à deux heures. Jusqu'ici, 1 h pouvait aussi en signifier presque deux." },
+		esES = { "Los precios por hora que llegan unos minutos más tarde de lo normal ya no se hacen esperar hasta 15 minutos.", "La antigüedad de los precios se muestra en minutos hasta las dos horas. Hasta ahora, 1 h podía significar casi dos." },
+		itIT = { "I prezzi orari che arrivano qualche minuto più tardi del solito non si fanno più attendere fino a 15 minuti.", "L'età dei prezzi è mostrata in minuti fino a due ore. Finora 1 h poteva significare anche quasi due." },
+		ptBR = { "Os preços por hora que chegam alguns minutos mais tarde que o normal não demoram mais até 15 minutos para aparecer.", "A idade dos preços aparece em minutos até duas horas. Antes, 1 h também podia significar quase duas." },
+		ruRU = { "Ежечасные цены, пришедшие на несколько минут позже обычного, больше не приходится ждать до 15 минут.", "Возраст цен до двух часов показывается в минутах. Раньше 1 ч могло означать и почти два." },
+		koKR = { "평소보다 몇 분 늦게 들어온 시간별 가격을 더 이상 최대 15분까지 기다리지 않아도 됩니다.", "가격이 얼마나 지났는지 두 시간까지는 분으로 표시합니다. 지금까지는 1시간이 거의 두 시간을 뜻할 수도 있었습니다." },
+		zhCN = { "每小时价格比平时晚几分钟到达时，不再需要多等最长 15 分钟。", "两小时以内的价格时间以分钟显示。以前的“1 小时”也可能接近两小时。" },
+		zhTW = { "每小時價格比平時晚幾分鐘送達時，不再需要多等最長 15 分鐘。", "兩小時以內的價格時間以分鐘顯示。以前的「1 小時」也可能接近兩小時。" },
+	},
+	{
 		version = "1.6.0",
 		enUS = { "AuctionKing asks once whether you want hourly prices and shows you how in three steps.", "The overview and the settings show whether the hourly prices arrive.", "The companion program has its own window in English and can start with Windows if you like." },
 		deDE = { "AuctionKing fragt einmal, ob du stündliche Preise möchtest, und zeigt dir den Weg in drei Schritten.", "Übersicht und Einstellungen zeigen, ob die stündlichen Preise ankommen.", "Das Begleitprogramm hat ein eigenes Fenster auf Englisch und startet auf Wunsch mit Windows." },

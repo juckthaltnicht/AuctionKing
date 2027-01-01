@@ -1,4 +1,4 @@
-AuctionKing 1.6.0
+AuctionKing 1.6.1
 
 A new auction house window for World of Warcraft. It opens by itself at every auctioneer.
 

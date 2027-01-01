@@ -13,7 +13,7 @@ and a shortcut in your Startup folder opens it. Unticking removes the shortcut. 
 #>
 param([switch]$Hidden, [string]$Game, [string]$AddOns, [string]$Houses, [int]$Test, [string]$Store, [string]$Startup, [string]$Shot, [ValidateSet('', 'on', 'off')][string]$Autostart = '', [switch]$Child)
 $ErrorActionPreference = 'Stop'
-$Version = '1.6.0'
+$Version = '1.6.1'
 $Files = 'AuctionKing-Companion.cmd', 'AuctionKing-Window.ps1', 'AuctionKing-Companion.ps1', 'logo.png', 'README.txt', 'LIESMICH.txt'
 if (-not $Store) { $Store = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AuctionKing' }
 if (-not $Startup) { $Startup = [Environment]::GetFolderPath('Startup') }

@@ -12,7 +12,7 @@
 ## Notes-zhTW: 全新的拍賣場：自動掃描、來自其他玩家的即時價格，購買、出售、製造和帳本都在一個現代視窗中。
 ## Notes-esMX: Una nueva casa de subastas: escaneos automáticos, precios en vivo de otros jugadores, compra, venta, fabricación y cuentas en una ventana moderna.
 ## Author: GifStrike
-## Version: 1.6.0
+## Version: 1.6.1
 ## X-License: PolyForm-Noncommercial-1.0.0
 ## OptionalDeps: ForeverLevelingBiS, Mastercraft
 ## IconTexture: Interface\AddOns\AuctionKing\Media\logo.tga

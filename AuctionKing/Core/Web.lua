@@ -78,6 +78,9 @@ end
 
 local SLOTS, SLOT = 12, "AuctionKing_Live"
 local HOUR, DELAY = 3600, 540 -- a new list every hour, some minutes later the companion has written it
+-- The lists are not exactly an hour apart, so a look can come a few minutes too early: then again soon. After that
+-- the companion is probably not running, and every look costs a slot.
+local AGAIN = { 180, 720, 2700 }
 local nextTry, misses = 0, 0
 
 local function slot()
@@ -127,9 +130,8 @@ function Web.Look(test)
 		misses, nextTry, Web.tried.fresh = 0, GetTime() + 300, true
 		Web.Load()
 	else
-		-- The companion does not run, or the site has nothing new yet: ask less and less often.
 		misses = misses + 1
-		nextTry = GetTime() + math.min(4 * HOUR, 300 * 3 ^ misses)
+		nextTry = GetTime() + (AGAIN[misses] or 4 * HOUR)
 	end
 end
 
