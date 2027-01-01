@@ -5,6 +5,14 @@ local UI, AH, P = ns.UI, ns.AH, ns.Prices
 local C = UI.Colors
 local CLASSES = { 2, 4, 1, 0, 7, 9, 3, 5, 6, 11, 12, 15 }
 
+-- Places of armour: numbers of the game for the question, names of the game for the text and the stored prices
+local PLACES = {
+	{ "INVTYPE_HEAD", 1 }, { "INVTYPE_SHOULDER", 3 }, { "INVTYPE_CHEST", 5, 20, also = "INVTYPE_ROBE" }, { "INVTYPE_WAIST", 6 }, { "INVTYPE_LEGS", 7 },
+	{ "INVTYPE_FEET", 8 }, { "INVTYPE_WRIST", 9 }, { "INVTYPE_HAND", 10 }, { "INVTYPE_CLOAK", 16, only = 1 },
+}
+local OTHERS = { { "INVTYPE_NECK", 2 }, { "INVTYPE_FINGER", 11 }, { "INVTYPE_TRINKET", 12 }, { "INVTYPE_HOLDABLE", 23 }, { "INVTYPE_HEAD", 1 }, { "INVTYPE_BODY", 4 } }
+
+-- slot: one entry of the lists above, or nil
 local buy = { text = "", class = -1, sub = -1, quality = 0, usable = false, low = 0, high = 0 }
 local current, offers, chosen -- the item whose offers are shown
 local openItem, search
@@ -22,20 +30,173 @@ function UI.TimeLeft(row)
 	return row.band and ns.L[BAND[row.band]] or ""
 end
 
--- Stored prices that match the search
-local function offline()
-	local out, text = {}, buy.text:lower()
+-- Stored prices that match the search. listed: only what was for sale, cheapest first, as the auction house answers
+local function offline(listed)
+	local out, text = {}, ns.Lower(buy.text)
+	local level = listed and (buy.low > 0 or buy.high > 0)
 	P.Each(function(id, r)
+		if listed and r.count == 0 then return end
 		local name = ns.db.names[id]
-		if text ~= "" and not (name and name:lower():find(text, 1, true)) then return end
-		if buy.class >= 0 or buy.sub >= 0 then
-			local _, _, _, _, _, class, sub = C_Item.GetItemInfoInstant(id)
+		if text ~= "" and not (name and ns.Lower(name):find(text, 1, true)) then return end
+		if buy.class >= 0 then
+			local _, _, _, place, _, class, sub = C_Item.GetItemInfoInstant(id)
 			if class ~= buy.class or buy.sub >= 0 and sub ~= buy.sub then return end
+			if buy.slot and place ~= buy.slot[1] and place ~= buy.slot.also then return end
 		end
 		if buy.quality > 0 and (C_Item.GetItemQualityByID(id) or 1) < buy.quality then return end
-		out[#out + 1] = { id = id, min = r.count > 0 and r.min or nil, count = r.count, name = name }
+		if level then
+			local need = select(5, C_Item.GetItemInfo(id))
+			if not need or need < buy.low or buy.high > 0 and need > buy.high then return end
+		end
+		out[#out + 1] = { id = id, min = r.count > 0 and r.min or nil, count = r.count, name = name, old = listed }
 	end)
+	if listed then table.sort(out, function(a, b) if a.min ~= b.min then return a.min < b.min end return a.id < b.id end) end
 	return out
+end
+
+--------------------------------------------------------------------------------
+-- The categories: class > kind > place of armour. One branch is open at a time.
+--------------------------------------------------------------------------------
+
+local ROW, open = 27, {} -- open[depth] = the open node, kept while the page is away
+local function nodes(list, parent)
+	local out = {}
+	local function add(name, class, sub, slot)
+		if name and name ~= "" then out[#out + 1] = { name = name, class = class, sub = sub, slot = slot, depth = parent and parent.depth + 1 or 1, parent = parent, at = 0 } end
+	end
+	if not parent then
+		for _, id in ipairs(CLASSES) do add(C_Item.GetItemClassInfo(id), id, -1) end
+	elseif parent.depth == 1 then
+		for _, id in ipairs(C_AuctionHouse.GetAuctionItemSubClasses(parent.class) or {}) do add(C_Item.GetItemSubClassInfo(parent.class, id), parent.class, id) end
+	elseif parent.depth == 2 and parent.class == 4 and parent.sub <= 4 then
+		for _, s in ipairs(parent.sub == 0 and OTHERS or PLACES) do if not s.only or s.only == parent.sub then add(_G[s[1]], parent.class, parent.sub, s) end end
+	end
+	return #out > (parent and parent.depth == 1 and 1 or 0) and out or {}
+end
+
+local function tree(parent, width, height, pick)
+	local f = CreateFrame("Frame", nil, parent)
+	f:SetSize(width, height)
+	UI.Sliced(f, "round", C.panel, "BACKGROUND", 0, 0.45)
+	UI.Border(f, C.line, 0.7)
+	local area = UI.Scroll(f, width - 8, height - 10)
+	area:SetPoint("TOPLEFT", 5, -5)
+	local all = { name = ns.L.ALL_CLASSES, class = -1, sub = -1, depth = 1, at = 0, kids = {} }
+	local top
+
+	local function chosen(n) return n.class == buy.class and n.sub == buy.sub and n.slot == buy.slot end
+	local function kids(n)
+		if not n.kids or #n.kids == 0 and n ~= all then n.kids = nodes(nil, n) end
+		return n.kids
+	end
+	local layout
+	local function toggle(n, on)
+		open[n.depth] = on and n or nil
+		for d = n.depth + 1, 3 do open[d] = nil end
+		local moves = {}
+		local function look(list)
+			for _, k in ipairs(list) do
+				local to = open[k.depth] == k and 1 or 0
+				if k.at ~= to then moves[#moves + 1] = { k, k.at, to } end
+				if k.kids then look(k.kids) end
+			end
+		end
+		look(top)
+		UI.Move(f, 0.22, function(p)
+			for _, m in ipairs(moves) do m[1].at = m[2] + (m[3] - m[2]) * p end
+			layout()
+		end)
+	end
+
+	local function button(n)
+		local b = CreateFrame("Button", nil, area.child)
+		b:SetSize(width - 20, ROW - 2)
+		b.mark = UI.Fill(b, C.accent, 0.18)
+		b.edge = b:CreateTexture(nil, "ARTWORK")
+		UI.Solid(b.edge, C.accent)
+		b.edge:SetSize(3, ROW - 12)
+		b.edge:SetPoint("LEFT", 0, 0)
+		local over = UI.Fill(b, C.hover, 0.55)
+		over:SetAlpha(0)
+		local left = n.depth == 1 and 30 or n.depth == 2 and 30 or 42
+		if n.depth == 1 then
+			b.icon = UI.Icon(b, n == all and "buy" or "bag", 16, C.muted)
+			if n ~= all then pcall(b.icon.SetTexture, b.icon, ns.TEX .. "icon-cat" .. n.class) end
+			b.icon:SetPoint("LEFT", 8, 0)
+		else
+			local rail = b:CreateTexture(nil, "ARTWORK") -- the line of the branch
+			UI.Solid(rail, C.line)
+			rail:SetSize(1, ROW)
+			rail:SetPoint("LEFT", n.depth == 2 and 15 or 31, 0)
+		end
+		local more = #kids(n) > 0
+		b.label = UI.Text(b, n.depth == 1 and 12 or 11)
+		b.label:SetWordWrap(false)
+		b.label:SetPoint("LEFT", left, 0)
+		b.label:SetWidth(width - 20 - left - (more and 22 or 6))
+		b.label:SetText(n.name)
+		UI.Fit(b.label, b.label:GetWidth())
+		if more then
+			b.arrow = UI.Icon(b, "chevron", 10, C.muted)
+			b.arrow:SetPoint("RIGHT", -7, 0)
+		end
+		b:SetScript("OnEnter", function() UI.Fade(over, 1, 0.1) end)
+		b:SetScript("OnLeave", function() UI.Fade(over, 0, 0.2) end)
+		b:SetScript("OnClick", function()
+			UI.Click()
+			local was = chosen(n)
+			toggle(n, more and not (was and open[n.depth] == n))
+			if not was or n == all then
+				buy.class, buy.sub, buy.slot = n.class, n.sub, n.slot
+				pick()
+			end
+		end)
+		n.button = b
+		return b
+	end
+
+	layout = function()
+		local y = 0
+		local function place(list, part)
+			for _, n in ipairs(list) do
+				local b = n.button
+				if part > 0.01 then
+					b = b or button(n)
+					b:SetPoint("TOPLEFT", 2, -y)
+					b:SetAlpha(part)
+					b:Show()
+					if b.arrow then b.arrow:SetRotation((1 - n.at) * math.pi / 2) end
+					y = y + ROW * part
+				elseif b then b:Hide() end
+				if n.kids then place(n.kids, part * n.at) end
+			end
+		end
+		place(top, 1)
+		area:SetContentHeight(y + 2)
+	end
+
+	function f:Refresh()
+		if not top then
+			top = nodes()
+			table.insert(top, 1, all)
+			layout()
+		end
+		local function look(list)
+			for _, n in ipairs(list) do
+				local b = n.button
+				if b then
+					local on = chosen(n)
+					local path = on or n.class >= 0 and n.class == buy.class and (n.depth == 1 or n.depth == 2 and n.sub == buy.sub)
+					b.mark:SetShown(on) b.edge:SetShown(on)
+					b.label:SetTextColor(unpack(path and C.text or C.muted))
+					if b.icon then b.icon:SetVertexColor(unpack(path and C.accent or C.muted)) end
+				end
+				if n.kids then look(n.kids) end
+			end
+		end
+		look(top)
+	end
+	return f
 end
 
 function UI.Builders.buy(page)
@@ -44,40 +205,22 @@ function UI.Builders.buy(page)
 	list:SetAllPoints()
 
 	---- Search
-	local field = UI.Field(list, 290, L.SEARCH_HINT, function() search() end)
-	field:SetPoint("TOPLEFT", PAD, -8)
-	local class, sub, quality
-	class = UI.Dropdown(list, 172, function()
-		local items = { { -1, L.ALL_CLASSES } }
-		for _, id in ipairs(CLASSES) do
-			local name = C_Item.GetItemClassInfo(id)
-			if name and name ~= "" then items[#items + 1] = { id, name } end
-		end
-		return items
-	end, function() return buy.class end, function(v) buy.class, buy.sub = v, -1 sub:Refresh() search() end)
-	class:SetPoint("LEFT", field, "RIGHT", 8, 0)
-	sub = UI.Dropdown(list, 172, function()
-		local items = { { -1, L.ALL_TYPES } }
-		if buy.class >= 0 then
-			for _, id in ipairs(C_AuctionHouse.GetAuctionItemSubClasses(buy.class) or {}) do
-				local name = C_Item.GetItemSubClassInfo(buy.class, id)
-				if name and name ~= "" then items[#items + 1] = { id, name } end
-			end
-		end
-		return items
-	end, function() return buy.sub end, function(v) buy.sub = v search() end)
-	sub:SetPoint("LEFT", class, "RIGHT", 8, 0)
-	local go = UI.Button(list, { text = L.SEARCH, icon = "buy", style = "primary", width = INNER - 290 - 344 - 24, click = function() search() end })
-	go:SetPoint("LEFT", sub, "RIGHT", 8, 0)
-
-	quality = UI.Dropdown(list, 172, function()
+	local TREE = 182
+	local X, WIDE = PAD + TREE + 12, INNER - TREE - 12
+	local groups = tree(list, TREE, UI.PH - 18, function() search() end)
+	groups:SetPoint("TOPLEFT", PAD, -8)
+	local go = UI.Button(list, { text = L.SEARCH, icon = "buy", style = "primary", width = 150, click = function() search() end })
+	go:SetPoint("TOPRIGHT", -PAD, -8)
+	local field = UI.Field(list, WIDE - 158, L.SEARCH_HINT, function() search() end)
+	field:SetPoint("TOPLEFT", X, -8)
+	local quality = UI.Dropdown(list, 150, function()
 		local items = { { 0, L.ALL_QUALITIES } }
 		for q = 1, 5 do items[#items + 1] = { q, _G["ITEM_QUALITY" .. q .. "_DESC"] or tostring(q) } end
 		return items
 	end, function() return buy.quality end, function(v) buy.quality = v search() end)
-	quality:SetPoint("TOPLEFT", PAD, -46)
+	quality:SetPoint("TOPLEFT", X, -46)
 	local lv = UI.Text(list, 12, C.muted)
-	lv:SetPoint("LEFT", quality, "RIGHT", 14, 0)
+	lv:SetPoint("LEFT", quality, "RIGHT", 12, 0)
 	lv:SetText(L.LEVEL)
 	local low = UI.NumberField(list, 48, function(v) buy.low = v end)
 	low:SetPoint("LEFT", lv, "RIGHT", 8, 0)
@@ -90,40 +233,65 @@ function UI.Builders.buy(page)
 	high:SetMaxLetters(2)
 	for _, e in ipairs({ low, high }) do e:SetScript("OnEnterPressed", function(self) self:ClearFocus() search() end) end
 	local usable = UI.Toggle(list, function() return buy.usable end, function(v) buy.usable = v search() end)
-	usable:SetPoint("LEFT", high, "RIGHT", 16, 0)
+	usable:SetPoint("LEFT", high, "RIGHT", 12, 0)
 	local ut = UI.Text(list, 12, C.muted)
 	ut:SetPoint("LEFT", usable, "RIGHT", 8, 0)
 	ut:SetText(L.USABLE)
 	local info = UI.Text(list, 12, C.muted, "RIGHT")
 	info:SetPoint("TOPRIGHT", -PAD, -53)
-	info:SetWidth(250)
 	info:SetWordWrap(false)
+	local function tell(text, room)
+		info:SetWidth(room)
+		info:SetText(text)
+		UI.Fit(info, room, 12)
+	end
+	-- Turns while stored prices are shown and the auction house has not answered yet
+	local wheel = CreateFrame("Frame", nil, list)
+	wheel:SetSize(14, 14)
+	wheel:SetPoint("TOPRIGHT", -PAD, -54)
+	wheel:Hide()
+	local turn = UI.Icon(wheel, "scan", 14, C.accent)
+	turn:SetPoint("CENTER")
+	wheel:SetScript("OnUpdate", function() if not ns.db.animations then return end turn:SetRotation(-GetTime() * 4 % (math.pi * 2)) end)
 
-	local rows = UI.Table(list, INNER, UI.PH - 96, {
+	local rows = UI.Table(list, WIDE, UI.PH - 96, {
 		{ title = L.ITEM, item = true, value = ns.SortName },
-		{ title = L.TREND, width = 104, text = function() end, days = function(r) return P.Days(r.id) end },
-		{ title = L.CHEAPEST, width = 124, align = "RIGHT", text = function(r) return r.min and ns.Money(r.min) or L.NOT_LISTED, not r.min and C.muted or nil end, value = function(r) return r.min end },
-		{ title = L.USUAL, width = 130, align = "RIGHT", text = function(r) local u = P.Usual(r.id) return u and ns.Money(u) or "-", C.muted end, value = function(r) return (P.Usual(r.id)) end },
-		{ title = L.OF_USUAL, width = 90, pill = true, align = "RIGHT", text = function(r) return percent(r.min, (P.Usual(r.id))) end, value = function(r) local u = P.Usual(r.id) return r.min and u and r.min / u or nil end },
-		{ title = L.FOR_SALE, width = 90, align = "RIGHT", down = true, text = function(r) return ns.Number(r.count), r.own and C.accent or nil end, value = function(r) return r.count end },
+		{ title = L.TREND, width = 66, text = function() end, days = function(r) return P.Days(r.id) end },
+		{ title = L.CHEAPEST, width = 110, align = "RIGHT", text = function(r) return r.min and ns.Money(r.min) or L.NOT_LISTED, not r.min and C.muted or nil end, value = function(r) return r.min end },
+		{ title = L.USUAL, width = 106, align = "RIGHT", text = function(r) local u = P.Usual(r.id) return u and ns.Money(u) or "-", C.muted end, value = function(r) return (P.Usual(r.id)) end },
+		{ title = L.OF_USUAL, width = 76, pill = true, align = "RIGHT", text = function(r) return percent(r.min, (P.Usual(r.id))) end, value = function(r) local u = P.Usual(r.id) return r.min and u and r.min / u or nil end },
+		{ title = L.FOR_SALE, width = 74, align = "RIGHT", down = true, text = function(r) return ns.Number(r.count), r.own and C.accent or nil end, value = function(r) return r.count end },
 	}, {
 		icon = "buy", click = function(r) openItem(r) end,
+		old = function(r) return r.old end,
+		known = function() return AH.open and #AH.results or nil end,
 		bottom = function() if AH.open and not AH.full then AH.More() end end,
 		empty = function()
 			if AH.open then return AH.searching and L.SEARCHING or buy.done and L.NO_RESULTS or L.SEARCH_START end
 			return P.house.at == 0 and L.NO_DATA or L.NO_RESULTS
 		end,
 	})
-	rows:SetPoint("TOPLEFT", PAD, -86)
+	rows:SetPoint("TOPLEFT", X, -86)
 
-	local stored, storedAt
+	-- known: stored prices for the running search. The answer comes page by page, cheapest first, and takes the place
+	-- of the stored rows up to its last price; the rest stays until its page is there.
+	local stored, storedAt, known
+	local function mixed()
+		local live = AH.results
+		if not known or AH.full and not AH.searching then known = nil return live end
+		local out, have, last = {}, {}, 0
+		for i, r in ipairs(live) do out[i], have[r.id], last = r, true, math.max(last, r.min or 0) end
+		for _, r in ipairs(known) do if not have[r.id] and r.min >= last then out[#out + 1] = r end end
+		return out
+	end
 	search = function()
 		buy.text = field:GetText():match("^%s*(.-)%s*$")
-		stored, buy.want = nil, nil
+		stored, known, buy.want = nil, nil, nil
 		current = nil
 		if AH.open then
 			local q = { searchString = buy.text, filters = {} }
 			local E = Enum.AuctionHouseFilter
+			if not buy.exact and not buy.usable then known = offline(true) end
 			if buy.exact then q.filters[1] = E.ExactMatch buy.exact = nil end
 			if buy.usable then q.filters[#q.filters + 1] = E.UsableOnly end
 			if buy.quality > 0 then
@@ -131,7 +299,11 @@ function UI.Builders.buy(page)
 			end
 			if buy.low > 0 then q.minLevel = buy.low end
 			if buy.high > 0 then q.maxLevel = buy.high end
-			if buy.class >= 0 then q.itemClassFilters = { { classID = buy.class, subClassID = buy.sub >= 0 and buy.sub or nil } } end
+			if buy.class >= 0 then 
+				local sub = buy.sub >= 0 and buy.sub or nil
+				q.itemClassFilters = { { classID = buy.class, subClassID = sub, inventoryType = buy.slot and buy.slot[2] } }
+				if buy.slot and buy.slot[3] then q.itemClassFilters[2] = { classID = buy.class, subClassID = sub, inventoryType = buy.slot[3] } end
+			end
 			buy.done = true
 			AH.results = {}
 			AH.Browse("user", q)
@@ -287,7 +459,7 @@ function UI.Builders.buy(page)
 			local n, link = ns.Look(row), row.link
 			if link then n = C_Item.GetItemNameByID(row.id) or n end
 			current, offers, chosen = nil, nil, nil
-			buy.class, buy.sub, buy.quality, buy.usable, buy.low, buy.high = -1, -1, 0, false, 0, 0
+			buy.class, buy.sub, buy.slot, buy.quality, buy.usable, buy.low, buy.high = -1, -1, nil, 0, false, 0, 0
 			low:SetText("") high:SetText("")
 			buy.exact = not link
 			field:SetText(n)
@@ -332,23 +504,33 @@ function UI.Builders.buy(page)
 	ns.On("ITEM_KEY_ITEM_INFO_RECEIVED", wanted)
 
 	function page:Open()
-		if not AH.open then stored = nil end
+		if not AH.open then stored = nil return end
+		-- A category chosen before this visit is searched again, unless something else is opened right now.
+		if buy.class >= 0 and not buy.done then
+			C_Timer.After(0, function() if AH.open and not buy.done and not current and list:IsVisible() then search() end end)
+		end
 	end
 
 	function page:Refresh()
 		list:SetShown(current == nil)
 		item:SetShown(current ~= nil)
 		if not current then
-			for _, d in ipairs({ class, sub, quality, usable }) do d:Refresh() end
+			for _, d in ipairs({ groups, quality, usable }) do d:Refresh() end
 			low:SetShown(AH.open) high:SetShown(AH.open) lv:SetShown(AH.open) dash:SetShown(AH.open) usable:SetShown(AH.open) ut:SetShown(AH.open)
 			if AH.open then
-				rows:SetRows(AH.results, not self.fresh)
-				if #AH.results < 20 and #AH.results > 0 and not AH.full then AH.More() end
-				info:SetText(#AH.results > 0 and L.RESULTS:format(ns.Number(#AH.results) .. (AH.full and "" or "+")) or "")
+				local list_, n = mixed(), #AH.results
+				rows:SetRows(list_, not self.fresh)
+				if n > 0 and not AH.full and (n < 20 or known and rows:Last() > n) then AH.More() end
+				local wait = known ~= nil and AH.searching and #list_ > 0
+				wheel:SetShown(wait)
+				info:SetPoint("TOPRIGHT", -PAD - (wait and 20 or 0), -53)
+				tell(wait and L.STORED_NOW or n > 0 and L.RESULTS:format(ns.Number(n) .. (AH.full and "" or "+")) or "", math.max(60, WIDE - 150 - 12 - 8 - 48 - 5 - 5 - 48 - 12 - 40 - 8 - 24 - 20 - math.ceil(lv:GetUnboundedStringWidth() + dash:GetUnboundedStringWidth() + ut:GetUnboundedStringWidth())))
 			else
 				if not stored or storedAt ~= P.version then stored, storedAt = offline(), P.version end
 				rows:SetRows(stored, not self.fresh)
-				info:SetText(L.STORED:format(ns.Number(#stored)))
+				wheel:Hide()
+				info:SetPoint("TOPRIGHT", -PAD, -53)
+				tell(L.STORED:format(ns.Number(#stored)), WIDE - 170)
 			end
 			self.fresh = nil
 			return
@@ -424,16 +606,16 @@ function UI.Builders.buy(page)
 		UI.Status(ok and L.BOUGHT or L.BUY_FAILED)
 		if current and AH.open then local c = current C_Timer.After(0.4, function() if current == c and AH.open then openItem(c) end end) end
 	end)
-	ns.Listen("CLOSE", function() offers, chosen, current, buy.done, buy.want = nil, nil, nil, nil, nil end)
+	ns.Listen("CLOSE", function() offers, chosen, current, known, buy.done, buy.want = nil, nil, nil, nil, nil, nil end)
 
 	page.SetSearch = function(_, text)
-		buy.class, buy.sub, buy.quality, buy.usable, buy.low, buy.high = -1, -1, 0, false, 0, 0
+		buy.class, buy.sub, buy.slot, buy.quality, buy.usable, buy.low, buy.high = -1, -1, nil, 0, false, 0, 0
 		low:SetText("") high:SetText("")
 		field:SetText(text)
 		search()
 	end
 	page.ShowItem = function(_, row) openItem(row) end
-	page.ShowResults = function() current, buy.done = nil, true page.fresh = true page:Refresh() end
+	page.ShowResults = function() current, known, buy.done = nil, nil, true buy.class, buy.sub, buy.slot = -1, -1, nil page.fresh = true page:Refresh() end
 end
 
 -- The question whether to buy here what a merchant sells for less, nil if there is nothing to ask

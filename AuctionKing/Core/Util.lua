@@ -44,12 +44,13 @@ end
 
 local BUDGET = { 4, 10, 25 }
 -- Calls step(1) to step(n), then done(). Stops when alive() is false. every: how often the time is checked
-function ns.Work(n, step, done, alive, every)
+-- fast: the player waits for it, so it may take more of each frame
+function ns.Work(n, step, done, alive, every, fast)
 	every = every or 40
 	local i = 0
 	local function go()
 		if alive and not alive() then return end
-		local stop = debugprofilestop() + BUDGET[ns.db.speed]
+		local stop = debugprofilestop() + (fast and math.max(20, BUDGET[ns.db.speed]) or BUDGET[ns.db.speed])
 		while i < n do
 			i = i + 1
 			step(i)
@@ -99,6 +100,16 @@ function ns.Money(copper, all)
 	if s > 0 then out[#out + 1] = s .. (icons and ICON:format("Silver") or "|cffb9c2d0" .. L.SILVER .. "|r") end
 	if (c > 0 and (all or g < 100)) or copper == 0 then out[#out + 1] = c .. (icons and ICON:format("Copper") or "|cffd08a5b" .. L.COPPER .. "|r") end
 	return sign .. table.concat(out, " ")
+end
+
+-- The own name as others see it. WoW Forever has first and last names, elsewhere the second value is the realm.
+function ns.FullName()
+	local name, second = UnitName("player")
+	if second and second ~= "" and second ~= GetRealmName() and second ~= (GetNormalizedRealmName and GetNormalizedRealmName()) then
+		local C = Constants and Constants.CharacterNameSeparatorConsts
+		return name .. (C and C.CHARACTERNAME_SURNAME_SEPARATOR or " ") .. second
+	end
+	return name
 end
 
 function ns.Now() return GetServerTime() end

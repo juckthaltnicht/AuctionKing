@@ -76,7 +76,7 @@ function P.Usual(id)
 			local r = P.Get(id)
 			mid = r and r.market or false
 		end
-		-- With few days of its own, the average of the last weeks from the data add-on is better.
+		-- With few days of its own, an average of the last weeks that came with the prices is better.
 		local web = house and house.usual and house.usual[id]
 		if web and n < 7 then
 			local price, known = web:match("^(%d+):(%d+)$")
@@ -183,9 +183,10 @@ function P.Put(id, min, market, count, at)
 end
 
 -- A complete picture of the house. found[id] = { min, market, count }
-function P.PutAll(found, at, by, done)
+-- stored: the prices are in already, only what is sold out is missing
+function P.PutAll(found, at, by, done, stored)
 	local ids, mine = {}, house
-	for id in pairs(found) do ids[#ids + 1] = id end
+	if not stored then for id in pairs(found) do ids[#ids + 1] = id end end
 	for id in pairs(house.items) do if not found[id] then ids[#ids + 1] = id end end
 	ns.Work(#ids, function(i)
 		local id = ids[i]
@@ -198,7 +199,7 @@ function P.PutAll(found, at, by, done)
 		if at > house.at then house.at, house.by = at, by end
 		P.Changed()
 		if done then done() end
-	end, function() return house == mine end)
+	end, function() return house == mine end, 40, true)
 end
 
 -- Cheapest price, market price and quantity from { [unit price] = quantity }.

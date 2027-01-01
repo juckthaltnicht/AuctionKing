@@ -74,7 +74,7 @@ local function spark(parent, width, height)
 					lines[i] = l
 				end
 				local c = up and C.good or C.violet
-				l:SetColorTexture(c[1], c[2], c[3], 0.35 + 0.65 * i / n)
+				UI.Solid(l, c, 0.35 + 0.65 * i / n)
 				l:SetStartPoint("BOTTOMLEFT", f, at(i))
 				l:SetEndPoint("BOTTOMLEFT", f, at(i + 1))
 				l:Show()
@@ -86,7 +86,7 @@ end
 
 -- columns: { title, width (none: the rest), align, text(row) -> text, r, g, b; value(row) for sorting; item = true; mark(row), toggle(row): a box to tick; tag(row): a small mark behind the name;
 --   pill = true: the text in a coloured shape; days(row): a price curve }
--- o: click(row), empty() -> text, bottom() at the end of the list, chosen(row), row (height), sort, down, reset(row) for a button
+-- o: click(row), empty() -> text, bottom() at the end of the list, chosen(row), old(row): shown paler, known() -> how many rows are final (the end of the list for bottom), row (height), sort, down, reset(row) for a button
 function UI.Table(parent, width, height, columns, o)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetSize(width, height)
@@ -109,7 +109,7 @@ function UI.Table(parent, width, height, columns, o)
 	bar:SetValue(0)
 	bar:SetValueStep(1)
 	local thumb = bar:CreateTexture(nil, "OVERLAY")
-	thumb:SetColorTexture(C.hover[1], C.hover[2], C.hover[3])
+	UI.Solid(thumb, C.hover)
 	thumb:SetSize(4, 40)
 	bar:SetThumbTexture(thumb)
 
@@ -167,7 +167,7 @@ function UI.Table(parent, width, height, columns, o)
 		end
 	end
 	local rule = f:CreateTexture(nil, "ARTWORK")
-	rule:SetColorTexture(C.line[1], C.line[2], C.line[3])
+	UI.Solid(rule, C.line)
 	rule:SetHeight(1)
 	rule:SetPoint("TOPLEFT", 1, -HEAD) rule:SetPoint("TOPRIGHT", -1, -HEAD)
 	rule:SetShown(not o.plain)
@@ -181,7 +181,7 @@ function UI.Table(parent, width, height, columns, o)
 		b.fill:SetAlpha(0)
 		b.mark = UI.Sliced(b, "round", C.accent, "BORDER", 0, 0.16)
 		b.edge = b:CreateTexture(nil, "ARTWORK")
-		b.edge:SetColorTexture(unpack(C.accent))
+		UI.Solid(b.edge, C.accent)
 		b.edge:SetSize(3, ROW - 16)
 		b.edge:SetPoint("LEFT", 0, 0)
 		b.cells, b.pills, b.sparks = {}, {}, {}
@@ -266,6 +266,7 @@ function UI.Table(parent, width, height, columns, o)
 				b:SetShown(row ~= nil)
 				b.row = row
 				if row then
+					b:SetAlpha(o.old and o.old(row) and 0.6 or 1)
 					b.chosen = o.chosen and o.chosen(row) or false
 					b.mark:SetShown(b.chosen)
 					b.edge:SetShown(b.chosen)
@@ -323,8 +324,9 @@ function UI.Table(parent, width, height, columns, o)
 		if n == f.offset then return end
 		f.offset = n
 		draw()
-		if o.bottom and n >= #f.rows - fit then o.bottom() end
+		if o.bottom and n >= (o.known and o.known() or #f.rows) - fit then o.bottom() end
 	end)
+	function f:Last() return self.offset + fit end -- number of the lowest row on the screen
 	f:EnableMouseWheel(true)
 	f:SetScript("OnMouseWheel", function(_, delta) bar:SetValue(bar:GetValue() - delta * 3) end)
 
@@ -372,13 +374,13 @@ function UI.Graph(parent, width, height, plain)
 	local grid = {}
 	for i = 0, 3 do
 		local t = f:CreateTexture(nil, "BACKGROUND", nil, 2)
-		t:SetColorTexture(C.line[1], C.line[2], C.line[3], i == 0 and 0.9 or 0.35)
+		UI.Solid(t, C.line, i == 0 and 0.9 or 0.35)
 		t:SetHeight(1)
 		t:SetPoint("BOTTOMLEFT", PAD, FOOT + i / 3 * tall) t:SetPoint("BOTTOMRIGHT", -PAD, FOOT + i / 3 * tall)
 		grid[i] = t
 	end
 	local usualLine = f:CreateTexture(nil, "ARTWORK", nil, 1)
-	usualLine:SetColorTexture(C.violet[1], C.violet[2], C.violet[3], 0.8)
+	UI.Solid(usualLine, C.violet, 0.8)
 	usualLine:SetHeight(1)
 	local function circle(size, color, level, alpha)
 		local t = f:CreateTexture(nil, "OVERLAY", nil, level)
@@ -390,7 +392,7 @@ function UI.Graph(parent, width, height, plain)
 	local halo, dot, core = circle(20, C.accent, 1, 0.22), circle(10, C.accent, 2), circle(5, C.deep, 3)
 	dot:SetPoint("CENTER", halo) core:SetPoint("CENTER", halo)
 	local pole = f:CreateTexture(nil, "ARTWORK")
-	pole:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.35)
+	UI.Solid(pole, C.accent, 0.35)
 	pole:SetWidth(1)
 	local last
 	local function mark(p, over)
@@ -430,7 +432,7 @@ function UI.Graph(parent, width, height, plain)
 			local b, h = bars[i], hits[i]
 			if not b then
 				b = f:CreateTexture(nil, "BORDER")
-				b:SetColorTexture(C.violet[1], C.violet[2], C.violet[3], 0.3)
+				UI.Solid(b, C.violet, 0.3)
 				bars[i] = b
 				h = CreateFrame("Frame", nil, f)
 				h:EnableMouse(true)
@@ -460,7 +462,7 @@ function UI.Graph(parent, width, height, plain)
 				if not t then
 					t = f:CreateLine(nil, "ARTWORK", nil, 2)
 					t:SetThickness(2)
-					t:SetColorTexture(unpack(C.accent))
+					UI.Solid(t, C.accent)
 					links[i - 1] = t
 				end
 				t:SetStartPoint("BOTTOMLEFT", f, points[i - 1][1], points[i - 1][2])

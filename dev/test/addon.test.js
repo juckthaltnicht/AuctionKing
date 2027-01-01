@@ -41,8 +41,8 @@ test('items that disappeared are sold out, their history stays', () => { const w
 test('no answer from the game: all pages of the search are read instead', () => { const w = up({}, (w) => { w.ah.silent = true; }); w.openAH(); w.wait(40); for (const [id] of ITEMS) assert.deepEqual(price(w, id), [cheapest(w, id), count(w, id)]); });
 test('an incomplete answer is not used', () => { const w = up({}, (w) => { w.ah.holes = 5; }); w.openAH(); w.wait(30); assert.ok(w.ah.calls.includes('SendBrowseQuery')); assert.equal(price(w, 2589)[1], count(w, 2589)); });
 test('a silent auction house and a closed window leave nothing hanging', () => {
-  const w = up({}, (w) => { w.ah.silent = w.ah.mute = true; }); w.openAH(); w.wait(60); assert.equal(lua(w, 'return ns.Scan.kind'), undefined); assert.equal(lua(w, 'return ns.Prices.house.at'), 0);
-  const v = up(); v.openAH(); v.wait(2); v.closeAH(); v.wait(20); assert.equal(lua(v, 'return ns.Scan.kind'), undefined); assert.equal(lua(v, 'return ns.Prices.house.at'), 0); v.openAH(); v.wait(30); assert.ok(lua(v, 'return ns.Prices.house.at') > 0, 'the next visit works');
+  const w = up({}, (w) => { w.ah.silent = w.ah.mute = true; }); w.openAH(); w.wait(90); assert.equal(lua(w, 'return ns.Scan.kind'), undefined); assert.equal(lua(w, 'return ns.Prices.house.at'), 0);
+  const v = up(); v.openAH(); v.wait(0.5); v.closeAH(); v.wait(20); assert.equal(lua(v, 'return ns.Scan.kind'), undefined); assert.equal(lua(v, 'return ns.Prices.house.at'), 0); v.openAH(); v.wait(30); assert.ok(lua(v, 'return ns.Prices.house.at') > 0, 'the next visit works');
 });
 test('automatic scans can be switched off, the button still works', () => { const w = up(); lua(w, 'ns.Set("autoScan", false)'); w.openAH(); w.wait(60); assert.equal(w.ah.full, 0); assert.ok(!w.ah.calls.includes('SendBrowseQuery')); press(w, L(w, 'SCAN'), win(w)); w.wait(6); assert.equal(w.ah.full, 1); assert.ok(price(w, 2589)); });
 test('a search of the player goes before a quick scan', () => { const w = at(); w.wait(310); lua(w, 'ns.Scan.Quick()'); w.wait(0.3); lua(w, 'ns.UI.SearchFor("cloth")'); w.wait(2); assert.equal(lua(w, 'return ns.Scan.kind'), undefined); assert.equal(lua(w, 'return #ns.AH.results'), ITEMS.filter((i) => /cloth/i.test(i[1])).length); });
@@ -71,7 +71,7 @@ test('buying and bidding on a single auction', () => {
   w.wait(1); const bid = w.byText(page(w), L(w, 'BID') + ': ' + utf8(lua(w, `return ns.Money(${Math.round(cheapest(w, 6660) * 0.7)}, true)`))); assert.ok(bid); w.click(bid); confirm(w, 'BID'); assert.equal(w.ah.bids.length, 1);
 });
 test('overpriced offers bring a warning', () => { const w = at(); lua(w, 'for _, d in ipairs({1}) do ns.Prices.house.days[6660] = (ns.Day() - 1) .. ",1000,5" end ns.Prices.SetHouse("x") ns.Prices.SetHouse("3-14-A") ns.Set("confirmBuy", false) ns.UI.ShowItem({ id = 6660, key = C_AuctionHouse.MakeItemKey(6660, 30, 0) })'); w.wait(1); press(w, L(w, 'BUY')); assert.ok(lua(w, 'return ns.UI.Asking()')); });
-test('categories, qualities and levels go into the question for the auction house', () => { const w = at(); lua(w, 'ns.UI.Open("buy")'); lua(w, 'ns.UI.SearchFor("x")'); const drops = []; w.each(page(w), (f) => { if (f.kind === 'Button' && f.get('Refresh') && w.visible(f)) drops.push(f); }); w.click(drops[0]); w.wait(0.1); w.click(w.byText(w.UIParent, 'Trade Goods')); w.wait(0.5); assert.equal(w.ah.query.get('itemClassFilters').get(1).get('classID'), 7); });
+test('categories, qualities and levels go into the question for the auction house', () => { const w = at(); lua(w, 'ns.UI.Open("buy")'); lua(w, 'ns.UI.SearchFor("x")'); press(w, 'Trade Goods'); w.wait(0.5); assert.equal(w.ah.query.get('itemClassFilters').get(1).get('classID'), 7); lua(w, 'ns.UI.SearchFor("")'); const drops = []; w.each(page(w), (f) => { if (f.kind === 'Button' && f.get('Refresh') && w.visible(f)) drops.push(f); }); w.click(drops[0]); w.wait(0.1); w.click(w.byText(w.UIParent, 'Rare')); w.wait(5); const fl = w.ah.query.get('filters'), got = []; for (let i = 1; i <= fl.n; i++) got.push(fl.get(i)); assert.deepEqual(got, [9, 10, 11]); const boxes = []; w.each(page(w), (f) => { if (f.kind === 'EditBox' && w.visible(f)) boxes.push(f); }); w.type(boxes[1], '20'); w.type(boxes[2], '30'); press(w, L(w, 'SEARCH')); w.wait(5); assert.equal(w.ah.query.get('minLevel'), 20); assert.equal(w.ah.query.get('maxLevel'), 30); });
 test('away from the auctioneer the stored prices can be searched', () => { const w = at(); w.closeAH(); w.wait(1); lua(w, 'ns.UI.SearchFor("ore")'); w.wait(0.5); assert.ok(w.byText(page(w), 'Thorium Ore')); assert.ok(!w.byText(page(w), 'Runecloth')); press(w, 'Thorium Ore'); assert.ok(w.byText(page(w), L(w, 'OFFERS_AWAY'))); });
 
 /* ---- selling ---- */
@@ -104,7 +104,9 @@ test('tooltip everywhere, every line can be switched off', () => {
 });
 
 /* ---- sync ---- */
-const net = (list, seconds, lose = () => false) => { for (let i = 0; i < seconds * 5; i++) { for (const w of list) w.wait(0.2); for (const w of list) { const out = w.addon.splice(0); for (const m of out) { w.total = (w.total || 0) + 1; for (const v of list) { if (lose(m, v)) continue; if (m[2] === 'CHANNEL' ? v.joined.has(m[3]) : v.guild && w.guild) v.fire('CHAT_MSG_ADDON', m[0], m[1], m[2], w.name + '-Realm'); } } } } };
+// Carries messages between clients as the game does: channels and guilds return the own message and end at the server, whispers and Battle.net do not.
+const full = (w) => w.name + ' ' + w.last, reach = (m, w, v) => { const same = v.sid === w.sid; switch (m[2]) { case 'CHANNEL': return same && v.joined.has(m[3]) && !v.full.has(m[3]); case 'GUILD': return same && v.guild && w.guild; case 'PARTY': return v !== w && v.members.length > 0 && w.members.length > 0; case 'WHISPER': return bytes(full(v)) === m[3].replace(/-.*/, ''); default: return v.bn !== undefined && v.bn === m[3]; } };
+const net = (list, seconds, lose = () => false) => { for (let i = 0; i < seconds * 5; i++) { for (const w of list) w.wait(0.2); for (const w of list) { const out = w.addon.splice(0); for (const m of out) { w.total = (w.total || 0) + 1; for (const v of list) { if (lose(m, v, w) || !reach(m, w, v)) continue; if (m[2] === 'BN') v.fire('BN_CHAT_MSG_ADDON', m[0], m[1], 'WHISPER', w.bn); else v.fire('CHAT_MSG_ADDON', m[0], m[1], m[2], bytes(full(w)) + '-Realm', '', 0, 0, m[2] === 'CHANNEL' ? m[3] : ''); } } } } };
 const crowd = (n, o = {}) => Array.from({ length: n }, (_, i) => up({ name: 'P' + 'abcdefgh'[i] + 'x', ...o }));
 test('packing keeps prices', () => {
   const w = up(); for (const [min, market, n] of [[1, 1, 1], [16383, 16383, 255], [16384, 20000, 256], [1234567, 2500000, 99999], [400000000, 400000000, 1]]) { const r = lua(w, `local s = ns.Sync.Pack(300123, 0, { min = ${min}, market = ${market}, count = ${n} }) local out ns.Sync.Unpack(s, function(...) out = table.concat({ ... }, ":") end) return out`).split(':').map(Number); assert.equal(r[0], 300123); near(r[1], min, min * 0.0002); near(r[2], market, market * 0.06); near(r[3], n, n * 0.01); }
@@ -112,7 +114,7 @@ test('packing keeps prices', () => {
 });
 test('a scan reaches everybody with the same auction house, only once', () => {
   const p = crowd(4); net(p, 20); p[0].openAH(); net(p, 90); const at0 = lua(p[0], 'return ns.Prices.house.at'); assert.ok(at0 > 0);
-  for (const v of p.slice(1)) { assert.equal(lua(v, 'return ns.Prices.house.at'), at0); for (const [id] of ITEMS) { near(price(v, id)[0], price(p[0], id)[0], price(p[0], id)[0] * 0.0002 + 1); } assert.equal(lua(v, 'return ns.Prices.house.by'), 'Pax'); }
+  for (const v of p.slice(1)) { assert.equal(lua(v, 'return ns.Prices.house.at'), at0); for (const [id] of ITEMS) { near(price(v, id)[0], price(p[0], id)[0], price(p[0], id)[0] * 0.0002 + 1); } assert.equal(lua(v, 'return ns.Prices.house.by'), 'Pax Storm'); }
   const total = p.reduce((a, w) => a + (w.total || 0), 0); assert.ok(total < 40, total + ' messages'); assert.equal(p.reduce((a, w) => a + (w.throttled || 0), 0), 0);
 });
 test('after the first time only changes are sent, the newest data wins', () => {
@@ -132,17 +134,17 @@ test('nothing is sent when switched off, in combat, in instances or when the gam
 });
 test('looking at an item shares its price', () => { const p = crowd(2); p[0].openAH(); net(p, 90); for (const o of p[0].ah.offers) if (o.id === 10620) o.unit = 3333; lua(p[0], 'ns.UI.ShowItem({ id = 10620 })'); net(p, 45); assert.equal(price(p[1], 10620)[0], 3333); });
 
-/* ---- prices of the data add-on ---- */
-const web = (w, at, text) => lua(w, `AuctionKingData = { [110] = { at = ${at}, text = "${text.replace(/\n/g, '\\n')}" } }`);
-test('the data add-on brings prices, history and sales before the first scan, and never replaces newer prices', () => {
+/* ---- prices of the API ---- */
+const web = (w, at, text) => lua(w, `AuctionKingData = { [110] = { live = true, at = ${at}, text = "${text.replace(/\n/g, '\\n')}" } }`);
+test('a price list brings prices, history and sales before the first scan, and never replaces newer prices', () => {
   const w = client(); const now = Math.floor(w.server + w.now), d = Math.floor(now / 86400);
   web(w, now - 3600, `14047:500:510:9000:2300:1234:14 ${d - 40},1,1;${d - 3},2000,80;${d - 2},2400,90;${d},510,9000\n2589:0:0:0:0:0:0 ${d - 5},30,7\nrubbish`); w.start(); w.wait(2);
-  assert.deepEqual(price(w, 14047), [500, 9000]); assert.equal(lua(w, 'return (ns.Prices.Usual(14047))'), 2300); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 3, 'too old days are left out'); assert.equal(lua(w, 'return ns.Web.Sold(14047)'), 123.4); assert.equal(lua(w, 'return ns.Prices.house.by'), 'Forever AH'); assert.equal(price(w, 2589), undefined);
+  assert.deepEqual(price(w, 14047), [500, 9000]); assert.equal(lua(w, 'return (ns.Prices.Usual(14047))'), 2300); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 3, 'too old days are left out'); assert.equal(lua(w, 'return ns.Web.Sold(14047)'), 123.4); assert.equal(lua(w, 'return ns.Prices.house.by'), 'Blizzard'); assert.equal(price(w, 2589), undefined);
   w.openAH(); w.wait(8); assert.deepEqual(price(w, 14047), [cheapest(w, 14047), count(w, 14047)]); assert.equal(lua(w, 'return ns.Prices.house.at') > now - 60, true); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 3);
   web(w, now - 1800, `14047:1:1:1:1:1:9 ${d - 1},2200,85`); lua(w, 'ns.Web.Load()'); w.wait(2); assert.deepEqual(price(w, 14047), [cheapest(w, 14047), count(w, 14047)], 'the own scan is newer'); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 4);
-  lua(w, `AuctionKingData[110] = { at = ${now - 1800}, built = ${now}, text = "14047:1:1:1:1:1:9 ${d - 4},2100,85" } ns.Web.Load()`); w.wait(2); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 5, 'more history for the same prices'); assert.deepEqual(price(w, 14047), [cheapest(w, 14047), count(w, 14047)]);
+  lua(w, `AuctionKingData[110] = { live = true, at = ${now - 1800}, built = ${now}, text = "14047:1:1:1:1:1:9 ${d - 4},2100,85" } ns.Web.Load()`); w.wait(2); assert.equal(lua(w, 'return #ns.Prices.Days(14047)'), 5, 'more history for the same prices'); assert.deepEqual(price(w, 14047), [cheapest(w, 14047), count(w, 14047)]);
 });
-test('after the data add-on, the sync only carries what is newer', () => {
+test('after a price list, the sync only carries what is newer', () => {
   const p = crowd(2), now = Math.floor(p[1].server + p[1].now), d = Math.floor(now / 86400); p[0].openAH(); net(p, 1);
   const s = ITEMS.map(([id]) => id + ':' + cheapest(p[0], id) + ':' + cheapest(p[0], id) + ':' + count(p[0], id) + ':0:0:0 ' + d + ',5,5').join('\n');
   web(p[1], now - 60, s); lua(p[1], 'ns.Web.Load()'); net(p, 120); assert.deepEqual(price(p[1], 14047), price(p[0], 14047)); assert.ok(lua(p[1], 'return ns.Prices.house.at') > now - 61);

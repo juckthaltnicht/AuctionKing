@@ -1,3 +1,10 @@
+1.4.0
+- The live sync works: players find each other within seconds and share every scan, also with somebody in the forest.
+- The complete scan is read faster and runs in the background.
+- Categories on the left when buying: bags, soul bags and everything else with one click.
+- With the add-on Mastercraft: its shopping list and scan in the AuctionKing window.
+- Eight themes with their own pictures and colors.
+
 1.3.5
 - Items with a price warning can be sold: the game had blocked the click in the question.
 

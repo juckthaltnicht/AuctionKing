@@ -12,9 +12,9 @@
 ## Notes-zhTW: 全新的拍賣場：自動掃描、來自其他玩家的即時價格，購買、出售、製造和帳本都在一個現代視窗中。
 ## Notes-esMX: Una nueva casa de subastas: escaneos automáticos, precios en vivo de otros jugadores, compra, venta, fabricación y cuentas en una ventana moderna.
 ## Author: GifStrike
-## Version: 1.3.5
+## Version: 1.4.0
 ## X-License: PolyForm-Noncommercial-1.0.0
-## OptionalDeps: ForeverLevelingBiS
+## OptionalDeps: ForeverLevelingBiS, Mastercraft
 ## IconTexture: Interface\AddOns\AuctionKing\Media\logo.tga
 ## SavedVariables: AuctionKingDB
 ## AddonCompartmentFunc: AuctionKing_OnCompartmentClick
@@ -32,6 +32,7 @@ Locales\koKR.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Util.lua
+Core\Themes.lua
 Core\Settings.lua
 Core\Prices.lua
 Core\Web.lua
@@ -54,6 +55,8 @@ UI\Upgrades.lua
 UI\Watch.lua
 UI\Sell.lua
 UI\Market.lua
+Core\Mastercraft.lua
+UI\Mastercraft.lua
 UI\Home.lua
 UI\Gear.lua
 Core\Main.lua

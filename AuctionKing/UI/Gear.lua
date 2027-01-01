@@ -41,6 +41,61 @@ local function column(page, top)
 	return col
 end
 
+-- One small window per theme, in its own colours
+function UI.ThemeTiles(parent, width, get, set)
+	local L, f, GAP, COLS = ns.L, CreateFrame("Frame", nil, parent), 12, 4
+	local wide, high, tiles = (width - GAP * (COLS - 1)) / COLS, 104, {}
+	f:SetSize(width, math.ceil(#ns.THEMES / COLS) * (high + GAP) - GAP)
+	for i, theme in ipairs(ns.THEMES) do
+		local function color(key) return { ns.RGB(theme[key]) } end
+		local b = CreateFrame("Button", nil, f)
+		b.ownColors = true
+		b:SetSize(wide, high)
+		b:SetPoint("TOPLEFT", ((i - 1) % COLS) * (wide + GAP), -math.floor((i - 1) / COLS) * (high + GAP))
+		UI.Fill(b, color("bg"))
+		local art = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+		art:SetTexture(ns.ThemePicture(theme.id))
+		art:SetPoint("TOPLEFT", 3, -3) art:SetPoint("BOTTOMRIGHT", -3, 3)
+		art:SetTexCoord(0.03, 0.97, 0.03, 0.97)
+		local function bar(key, x, y, w, h, alpha)
+			local t = b:CreateTexture(nil, "BORDER", nil, 1)
+			local c = color(key)
+			t:SetColorTexture(c[1], c[2], c[3], alpha or 1)
+			t:SetSize(w, h)
+			t:SetPoint("TOPLEFT", x, -y)
+		end
+		bar("accent", 12, 13, 34, 7)
+		for n = 0, 2 do bar("muted", 12, 27 + n * 11, 26 - n * 5, 5, 0.6) end
+		bar("panel", 58, 12, wide - 70, 46, 0.92)
+		bar("text", 66, 20, 44, 5, 0.9)
+		bar("muted", 66, 31, wide - 110, 4, 0.55)
+		bar("muted", 66, 40, wide - 124, 4, 0.55)
+		bar("accent", wide - 44, 42, 24, 8)
+		local foot = UI.Sliced(b, "round", color("deep"), "BORDER", 0, 0.78)
+		foot:ClearAllPoints()
+		foot:SetPoint("BOTTOMLEFT", 3, 3) foot:SetPoint("BOTTOMRIGHT", -3, 3)
+		foot:SetHeight(28)
+		local name = UI.Text(b, 12, color("text"))
+		name:SetPoint("BOTTOMLEFT", 12, 10)
+		name:SetWidth(wide - 44)
+		name:SetWordWrap(false)
+		name:SetText(L["THEME_" .. theme.id])
+		UI.Fit(name, wide - 44)
+		UI.Border(b, color("line"))
+		local on = UI.Sliced(b, "border", color("accent"), "ARTWORK", 1)
+		local glow = UI.Sliced(b, "shadow", color("accent"), "BACKGROUND", -1, 0.4, 12)
+		glow:SetAlpha(0)
+		local check = UI.Icon(b, "check", 13, color("accent"))
+		check:SetPoint("BOTTOMRIGHT", -11, 11)
+		b:SetScript("OnEnter", function() UI.Fade(glow, 1) end)
+		b:SetScript("OnLeave", function() if get() ~= theme.id then UI.Fade(glow, 0) end end)
+		b:SetScript("OnClick", function() UI.Click() set(theme.id) end)
+		tiles[theme.id] = function(chosen) on:SetShown(chosen) check:SetShown(chosen) UI.Fade(glow, chosen and 1 or 0) end
+	end
+	function f:Refresh() for id, show in pairs(tiles) do show(id == get()) end end
+	return f
+end
+
 function UI.Builders.gear(page)
 	local L, db = ns.L, ns.db
 	local col = column(page)
@@ -97,11 +152,17 @@ function UI.Builders.gear(page)
 					return items
 				end, get, set)
 				w:SetPoint("RIGHT")
+			elseif kind == "themes" then
+				w = UI.ThemeTiles(r, INNER, get, set)
+				w:SetPoint("TOPLEFT", 0, -28)
+				r.h = 28 + w:GetHeight() + 10
+				t:ClearAllPoints()
+				t:SetPoint("TOPLEFT", 0, -8)
 			elseif kind == "accent" then
 				local x = 0
 				w = { Refresh = function() end }
 				local marks = {}
-				local own = UI.Button(r, { text = L.OWN_COLOR, height = 24, width = 104, click = function() UI.PickColor(db.accent, function(hex) set(hex) end) end })
+				local own = UI.Button(r, { text = L.OWN_COLOR, height = 24, width = 104, click = function() UI.PickColor(ns.Accent(), function(hex) set(hex) end) end })
 				own:SetPoint("RIGHT")
 				for i = #ns.ACCENTS, 1, -1 do
 					local hex = ns.ACCENTS[i]
@@ -113,19 +174,23 @@ function UI.Builders.gear(page)
 					c:SetTexture(ns.TEX .. "circle")
 					c:SetSize(18, 18)
 					c:SetPoint("CENTER")
-					c:SetVertexColor(ns.RGB(hex))
+					if hex == "" then -- the colour of the theme: a ring around it
+						c:SetSize(12, 12)
+						local around = b:CreateTexture(nil, "BACKGROUND")
+						around:SetTexture(ns.TEX .. "slot")
+						around:SetSize(20, 20)
+						around:SetPoint("CENTER")
+						around:SetVertexColor(unpack(C.muted))
+						UI.Tip(b, L.THEME_COLOR)
+						w.own = c
+					else c:SetVertexColor(ns.RGB(hex)) end
 					local m = UI.Icon(b, "check", 11, C.ink)
 					m:SetPoint("CENTER")
 					marks[hex] = m
+					b.ownColors = true
 					b:SetScript("OnClick", function() UI.Click() set(hex) end)
 				end
-				function w:Refresh() for hex, m in pairs(marks) do m:SetShown(hex == db.accent) end end
-				local start = db.accent
-				local n = col:Row(40, function() return db.accent ~= start end)
-				local nt = UI.Text(n, 12, C.muted)
-				nt:SetPoint("LEFT")
-				nt:SetText(L.RELOAD_NOTE)
-				UI.Button(n, { text = L.RELOAD, style = "primary", width = 200, click = function() ReloadUI() end }):SetPoint("RIGHT")
+				function w:Refresh() for hex, m in pairs(marks) do m:SetShown(hex == db.accent) end w.own:SetVertexColor(ns.RGB(ns.Theme().accent)) end
 			end
 			r.parts[1] = w
 		end
@@ -188,7 +253,9 @@ function UI.Builders.welcome(page)
 	logo:SetPoint("TOP", 0, -14)
 	local t = UI.Text(page, 22, C.text, "CENTER")
 	t:SetPoint("TOP", 0, -98)
-	t:SetText("Auction|cff" .. ns.Hex(unpack(C.accent)) .. "King|r")
+	local function brand() t:SetText("Auction|cff" .. ns.Hex(unpack(C.accent)) .. "King|r") end
+	brand()
+	ns.Listen("THEME", brand)
 	local s = UI.Text(page, 13, C.muted, "CENTER")
 	s:SetPoint("TOP", 0, -130)
 	s:SetWidth(INNER - 120)

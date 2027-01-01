@@ -110,6 +110,8 @@ function client(opts = {}) {
     SetThumbTexture(f, t) { f.thumb = t; w.place(f); }, SetScrollChild(f, c) { f.scrollChild = c; if (!c.pts.size) c.pts.set('TOPLEFT', ['TOPLEFT', f, 'TOPLEFT', 0, 0]); }, GetVerticalScroll: (f) => [f.scroll || 0], SetVerticalScroll(f, v) { f.scroll = isnum(v, 'SetVerticalScroll'); },
     SetItemByID(f, id) { f.lines_ = ['item ' + id]; }, SetHyperlink(f, l) { f.lines_ = [l]; }, SetItemKey(f, id) { f.lines_ = ['key ' + id]; }, GetScale: (f) => [f.scale || 1], UnregisterAllEvents() {},
     CreateLine(f, n, layer, tpl, sub) { const t = region('Line', f); t.layer = layer; t.sub = sub || 0; f.kids.pop(); w.frames.pop(); f.regions.push(t); return [t]; }, SetThickness(f, n) { f.thick = isnum(n, 'SetThickness'); }, SetStartPoint(f, p, rel, x, y) { f.from = [rel, isnum(x, 'x'), isnum(y, 'y')]; }, SetEndPoint(f, p, rel, x, y) { f.to = [rel, isnum(x, 'x'), isnum(y, 'y')]; },
+    GetChildren: (f) => [...f.kids], GetParent: (f) => [f.parent || undefined], GetObjectType: (f) => [f.kind], Raise(f) { f.raised = (f.raised || 0) + 1; }, GetFrameStrata(f) { for (; f; f = f.parent) if (f.strata) return [f.strata]; return ['MEDIUM']; }, Click(f) { run(f, 'OnClick', 'LeftButton', false); }, // other add-ons' windows
+    GetRegions: (f) => f.regions.filter((r) => r.kind !== 'Line'), GetAlpha: (f) => [f.alpha], GetTextColor: (f) => f.color, GetVertexColor: (f) => (f.solid ? [1, 1, 1, 1] : [...f.color.slice(0, 3), f.alpha]),
     SetOwner(f, o) { if (!(o instanceof Table)) bad('SetOwner: bad owner'); f.owner = o; }, AddLine(f, t) { f.lines_.push(t); },
   });
   w.place = (f) => { if (!f.thumb) return; const p = f.max > f.min ? (f.val - f.min) / (f.max - f.min) : 0, r = w.rect(f); if (!r) return; f.thumb.pts.clear(); if (f.orient === 'HORIZONTAL') f.thumb.pts.set('CENTER', ['CENTER', f, 'LEFT', f.thumb.w / 2 + p * (r.r - r.l - f.thumb.w), 0]); else f.thumb.pts.set('CENTER', ['CENTER', f, 'TOP', 0, -(f.thumb.h / 2 + p * (r.t - r.b - f.thumb.h))]); };
@@ -133,13 +135,13 @@ function client(opts = {}) {
     print: (...a) => { log.push(a.map(Lua.tostr).join(' ')); },
   });
   Object.assign(w, opts.globals ? (g(opts.globals), {}) : {});
-  w.server = 1.8e9; w.money = 5000000; w.addon = []; w.guild = false; w.shift = false; w.name = opts.name || 'Alva';
+  w.server = 1.8e9; w.money = 5000000; w.addon = []; w.guild = false; w.shift = false; w.name = opts.name || 'Alva'; w.last = opts.last || 'Storm'; w.sid = opts.server || 1; // everybody has a last name in WoW Forever; sid: channels and guilds end at the server
   const hide = (v) => (w.secret ? new Secret(v) : v);
   g({
     ReloadUI() { w.reloads = (w.reloads || 0) + 1; }, IsShiftKeyDown: () => [!!w.shift], issecretvalue: (v) => [v instanceof Secret], debugprofilestop: () => [w.slow ? (w.clock = (w.clock || 0) + 1) : 0],
     GetServerTime: () => [Math.floor(w.server + w.now)], date: (f, t) => { const d = new Date(t * 1000), p = (n) => String(n).padStart(2, '0'); return [f.replace('%d', p(d.getUTCDate())).replace('%m', p(d.getUTCMonth() + 1)).replace('%Y', d.getUTCFullYear())]; },
     BreakUpLargeNumbers: (n) => [String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, G.get('GetLocale')()[0] === 'deDE' ? '.' : ',')],
-    UnitName: () => [w.name], UnitLevel: () => [w.level || 28], UnitFactionGroup: (u) => [u === 'npc' ? w.npc : 'Alliance'], UnitExists: (u) => [u !== 'npc' || w.ah.open], GetRealmName: () => ['Realm'], GetCurrentRegion: () => [3], GetMoney: () => [w.money], NUM_TOTAL_EQUIPPED_BAG_SLOTS: 4,
+    UnitName: () => [w.name, w.last], UnitLevel: () => [w.level || 28], UnitFactionGroup: (u) => [u === 'npc' ? w.npc : 'Alliance'], UnitExists: (u) => [u !== 'npc' || w.ah.open], GetRealmName: () => ['Realm'], GetCurrentRegion: () => [3], GetMoney: () => [w.money], NUM_TOTAL_EQUIPPED_BAG_SLOTS: 4,
     C_GameRules: T({ GetCurrentGameModeRecordID: () => [14] }), IsInGuild: () => [w.guild],
   });
   w.npc = 'Alliance';

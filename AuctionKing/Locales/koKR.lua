@@ -4,18 +4,18 @@ local _, ns = ...
 local L = {
 	GOLD = "골", SILVER = "실", COPPER = "코", T_NOW = "1분 미만", T_MIN = "%d분", T_HOUR = "%d시간", T_DAY = "%d일", DAYS = "%d일", JUST_NOW = "방금", AGO = "%s 전", NEVER = "없음", LOADING = "불러오는 중 ...",
 	OK = "확인", CANCEL = "취소", CLOSE = "닫기", DELETE = "삭제", BACK = "뒤로", ALL = "모두", NEW = "새로 만들기", REMOVE = "제거",
-	SOLD_DAY = "일일 판매량", S_tipSold = "하루 판매 개수", S_web = "데이터 애드온의 가격 사용", D_web = "AuctionKing_Data 필요. 가격과 기록: Forever AH 및 Battle.net API.", PAGE_home = "개요", HELLO = "안녕하세요, %s님!", MY_GOLD = "내 골드", LAST_DAYS = "최근 14일", SEE_ALL = "모두 보기", TREND = "추세", PAGE_buy = "구매", PAGE_sell = "판매", PAGE_mine = "내 경매", PAGE_market = "시장", PAGE_craft = "제작", PAGE_lists = "구매 목록", PAGE_ledger = "장부", PAGE_gear = "설정", PAGE_news = "새 소식", PAGE_welcome = "환영합니다",
+	SOLD_DAY = "일일 판매량", S_tipSold = "하루 판매 개수", WEB_OLD = "이 가격은 한 시간이 넘었습니다. 새 가격은 검색이나 다른 플레이어에게서 옵니다.", PAGE_home = "개요", HELLO = "안녕하세요, %s님!", MY_GOLD = "내 골드", LAST_DAYS = "최근 14일", SEE_ALL = "모두 보기", TREND = "추세", PAGE_buy = "구매", PAGE_sell = "판매", PAGE_mine = "내 경매", PAGE_market = "시장", PAGE_craft = "제작", PAGE_lists = "구매 목록", PAGE_ledger = "장부", PAGE_gear = "설정", PAGE_news = "새 소식", PAGE_welcome = "환영합니다",
 	ITEM = "아이템", AMOUNT = "수량", PRICE = "가격", CHEAPEST = "최저가", USUAL = "평소 가격", OF_USUAL = "평소 대비", FOR_SALE = "판매 중", VENDOR = "상인 매입가", CRAFT_COST = "제작 비용", UPDATED = "갱신", NOT_LISTED = "없음", NOT_SEEN = "이 경매장에서 본 적 없음",
 	TIME_LEFT = "남은 시간", BAND_SHORT = "30분 미만", BAND_MEDIUM = "2시간 미만", BAND_LONG = "12시간 미만", BAND_VERYLONG = "12시간 이상", STATE = "상태", TOTAL = "합계", LEVEL = "레벨",
 
 	SCAN = "지금 검색", SCAN_TIP = "경매장의 모든 가격을 읽습니다. 게임은 전체 목록을 계정당 15분에 한 번만 제공합니다. 그 사이에는 빠른 검색이 모든 검색 페이지를 읽습니다.", SCAN_WAIT = "다음 전체 검색까지 %s", SCANNING_FULL = "전체 검색 중 ...", SCANNING_QUICK = "빠른 검색 중 ...",
 	SCAN_DONE = "전체 검색 완료: 경매 %s개.", SCAN_DONE_QUICK = "빠른 검색 완료: 아이템 %s개.", SCAN_FAILED = "경매장이 응답하지 않았습니다. 자동으로 다시 시도합니다.", SCAN_STOPPED = "검색이 중단되었습니다.",
 	NEED_AH = "경매인 앞에서만 할 수 있습니다.", BUSY = "경매장이 바쁩니다. 잠시 후 다시 클릭하세요.", GAME_WINDOW = "기본 창", GAME_WINDOW_TIP = "게임의 경매장 창을 보여 줍니다. 한 번 클릭하면 돌아옵니다.",
-	DATA_AGE = "가격: %s", PLAYERS = "연결된 플레이어", SYNC = "실시간 공유", SYNC_ON = "%d명 연결됨", SYNC_ALONE = "접속 중인 다른 사람 없음", SYNC_SENDING = "가격 보내는 중", SYNC_RECEIVING = "가격 받는 중: %d%%", SYNC_LAST = "마지막 수신", SYNC_COUNT = "받은 가격", SYNC_GOT = "%s 님의 새 가격, 검색: %s.",
+	DATA_AGE = "가격: %s", PLAYERS = "연결된 플레이어", SYNC = "실시간 공유", SYNC_ON = "접속 중인 플레이어: %d", SYNC_ALONE = "접속 중인 다른 사람 없음", SYNC_SENDING = "가격 보내는 중", SYNC_RECEIVING = "가격 받는 중: %d%%", SYNC_LAST = "마지막 수신", SYNC_COUNT = "받은 가격", SYNC_GOT = "%s 님의 새 가격, 검색: %s.",
 	SYNC_STATE_on = "이 경매장의 다른 플레이어와 가격을 공유합니다.", SYNC_STATE_alone = "준비 완료. 아직 AuctionKing를 쓰는 다른 사람이 없습니다.", SYNC_STATE_wait = "연결 중 ...", SYNC_STATE_off = "설정에서 꺼져 있습니다.",
 	NO_HISTORY = "아직 가격 기록이 없습니다. 검색할 때마다 쌓입니다.",
 
-	SEARCH = "검색", SEARCH_HINT = "아이템 이름", SEARCHING = "검색 중 ...", SEARCH_START = "이름을 입력하거나 분류를 고르세요.", NO_RESULTS = "결과가 없습니다.", ALL_CLASSES = "모든 분류", ALL_TYPES = "모든 종류", ALL_QUALITIES = "모든 품질", USABLE = "사용 가능만", RESULTS = "결과 %s개", STORED = "저장된 가격: %s개", NO_DATA = "아직 가격이 없습니다. 경매인을 찾아가면 검색이 자동으로 시작됩니다.",
+	SEARCH = "검색", SEARCH_HINT = "아이템 이름", SEARCHING = "검색 중 ...", SEARCH_START = "이름을 입력하거나 분류를 고르세요.", NO_RESULTS = "결과가 없습니다.", ALL_CLASSES = "모든 분류", STORED_NOW = "알려진 가격, 검색 중 ...", ALL_QUALITIES = "모든 품질", USABLE = "사용 가능만", RESULTS = "결과 %s개", STORED = "저장된 가격: %s개", NO_DATA = "아직 가격이 없습니다. 경매인을 찾아가면 검색이 자동으로 시작됩니다.",
 	OFFERS = "매물 %d개", NO_OFFERS = "지금은 아무도 팔지 않습니다.", OFFERS_AWAY = "실시간 매물은 경매인 앞에서 보입니다.", YOURS = "내 것", ONLY_BID = "입찰만:", REFRESH = "새로 고침",
 	BUY = "구매", BID = "입찰", BUY_NOW = "지금 구매", BUY_ONE = "이 경매 구매", BID_ONE = "이 금액으로 입찰", ASKING_PRICE = "최종 가격 확인 중 ...", QUOTE = "%s개, 평균 개당 %s", ONLY_LEFT = "매물이 %s개뿐입니다", CHOSEN = "선택: %s개, %s", CHOOSE_OFFER = "왼쪽에서 매물을 고르세요.",
 	WARN_HIGH = "주의: 평소 가격의 %d%%입니다 (%s).", NO_MONEY = "골드가 부족합니다.", BOUGHT = "완료. 아이템이 우편으로 왔습니다.", BUY_FAILED = "실패했습니다. 매물이 이미 사라졌을 수 있습니다.", ADD_TO_LIST = "구매 목록에 추가", ADDED = "%s 추가됨: \"%s\".",
@@ -47,16 +47,16 @@ local L = {
 	DAYS_1 = "오늘", DAYS_7 = "7일", DAYS_30 = "30일", DAYS_ALL = "전체", EARNED = "수입", SPENT = "지출", FEES = "보증금", BALANCE = "합산", KIND_SALE = "판매", KIND_BUY = "구매", KIND_FEE = "보증금", MONEY = "금액", CHARACTER = "캐릭터", WHEN = "시각", LEDGER_EMPTY = "아직 비어 있습니다. 우편함을 열면 판매가 기록됩니다.", LEDGER_OFF = "장부가 설정에서 꺼져 있습니다.",
 
 	HEAD_GENERAL = "일반", HEAD_SCANNING = "시장 자료", HEAD_SYNC = "실시간 공유", HEAD_TOOLTIPS = "툴팁", HEAD_SELLING = "판매", HEAD_BUYING = "구매", HEAD_DEALS = "특가", HEAD_CRAFTING = "제작", HEAD_DATA = "저장된 자료",
-	S_replace = "게임의 경매장 창 대체", D_replace = "끄면 기본 창 위의 버튼으로 AuctionKing를 엽니다.", S_startPage = "첫 페이지", S_keepPage = "마지막으로 쓴 페이지 열기", S_scale = "크기", S_opacity = "배경 불투명도", S_accent = "색상", S_coinIcons = "동전을 그림으로 표시", S_sound = "클릭 소리", S_minimap = "미니맵 버튼",
+	S_replace = "게임의 경매장 창 대체", D_replace = "끄면 기본 창 위의 버튼으로 AuctionKing를 엽니다.", S_startPage = "첫 페이지", S_keepPage = "마지막으로 쓴 페이지 열기", S_scale = "크기", S_opacity = "배경 불투명도", S_theme = "테마", S_animations = "애니메이션", THEME_COLOR = "테마 색상", THEME_royal = "왕실의 황금", THEME_emerald = "에메랄드 숲", THEME_ember = "불의 심장", THEME_frost = "얼어붙은 봉우리", THEME_arcane = "비전의 원", THEME_lion = "사자의 성", THEME_warband = "전쟁 야영지", THEME_tavern = "오래된 선술집", S_accent = "색상", S_coinIcons = "동전을 그림으로 표시", S_sound = "클릭 소리", S_minimap = "미니맵 버튼",
 	S_autoScan = "경매인 앞에서 자동 검색", D_autoScan = "방문할 때마다 전체 검색을 시작합니다. 게임은 15분마다 허용합니다.", S_rescan = "창이 열려 있는 동안 계속 검색", S_quickScan = "그 사이 빠른 검색", D_quickScan = "전체 검색을 기다리는 동안 모든 검색 페이지를 읽습니다.", S_quickEvery = "가격이 이보다 오래되면 빠른 검색", S_speed = "처리 속도", SPEED_1 = "느긋하게", SPEED_2 = "보통", SPEED_3 = "빠르게", S_scanChat = "검색 후 대화창에 알림",
-	S_sync = "가격 공유 대상", SYNC_all = "내 경매장의 모든 플레이어", SYNC_guild = "내 길드만", SYNC_off = "공유 안 함", S_syncSend = "내 가격 보내기", D_syncSend = "숨겨진 애드온 채널로 가격과 수량만 보냅니다.", S_syncReceive = "다른 사람의 가격 받기", S_syncGuard = "불가능한 가격 무시", D_syncGuard = "알고 있는 가격의 20배를 넘거나 20분의 1보다 낮으면 받지 않습니다.", S_syncCombat = "전투 중에도 보내기", S_syncChat = "새 가격이 오면 대화창에 알림",
+	S_sync = "가격 공유 대상", SYNC_all = "내 경매장의 모든 플레이어", SYNC_guild = "내 길드만", SYNC_off = "공유 안 함", S_syncFriends = "친구와 파티를 통해서도", D_syncFriends = "이 애드온을 쓰는 친구와 파티원은 가격을 직접 받기도 합니다. 서로 다른 서버의 플레이어가 연결됩니다.", S_syncSend = "내 가격 보내기", D_syncSend = "숨겨진 애드온 채널로 가격과 수량만 보냅니다.", S_syncReceive = "다른 사람의 가격 받기", S_syncGuard = "불가능한 가격 무시", D_syncGuard = "알고 있는 가격의 20배를 넘거나 20분의 1보다 낮으면 받지 않습니다.", S_syncCombat = "전투 중에도 보내기", S_syncChat = "새 가격이 오면 대화창에 알림",
 	S_tip = "아이템 툴팁에 가격 표시", S_tipMin = "최저가", S_tipUsual = "평소 가격", S_tipCount = "판매 중인 수량", S_tipStack = "Shift를 누르면 한 묶음 가격", S_tipVendor = "상인 매입가", S_tipCraft = "제작 비용", S_tipAge = "가격의 나이",
 	S_undercut = "제안 가격", UNDERCUT_copper = "최저가보다 일정 금액 낮게", UNDERCUT_percent = "최저가보다 일정 비율 낮게", UNDERCUT_match = "최저가와 같게", S_undercutCopper = "낮출 금액", S_undercutPercent = "낮출 비율", S_matchGoods = "재료는 가격을 낮추지 않기", D_matchGoods = "겹칠 수 있는 물건은 같은 가격이면 충분합니다.", S_duration = "기간", S_fallback = "판매자가 없을 때", D_fallback = "이때 제안할 평소 가격의 비율입니다.", S_floorVendor = "상인 매입가보다 낮게 제안하지 않기", S_warnLow = "평소 가격의 이 비율보다 낮으면 경고", S_fullStack = "전체 수량으로 시작", S_nextItem = "판매 후 다음 아이템으로 이동", S_confirmPost = "경매를 올리기 전에 항상 묻기",
 	S_warnSellVendor = "상인이 더 많이 주면 경고", D_warnSellVendor = "상인보다 적게 받는 경매를 올리기 전에 묻습니다.", S_warnBuyVendor = "상인이 더 싸게 팔면 경고", D_warnBuyVendor = "흔한 상인 물품과 상인에게서 본 모든 물품을 압니다.",
 	S_confirmBuy = "개별 경매를 구매하기 전에 묻기", D_confirmBuy = "재료는 항상 최종 가격을 먼저 보여 줍니다.", S_warnHigh = "평소 가격의 이 비율보다 높으면 경고",
 	S_dealPercent = "평소 가격의 이 비율 이하", S_dealProfit = "최소 이익", S_dealCount = "최소 판매 수량", S_dealVendor = "상인이 더 비싸게 사는 매물 포함",
 	S_matsCraft = "직접 만든 재료로 계산", D_matsCraft = "재료를 사는 것보다 만드는 것이 쌀 때 적용됩니다.", S_cut = "경매장 수수료",
-	S_history = "가격 기록 보관 기간", S_ledger = "장부 쓰기", S_ledgerDays = "장부 보관 기간", DATA_INFO = "이 경매장: 알려진 아이템 %s개, 판매 중 %s개, 갱신 %s.", DELETE_DATA = "이 경매장의 가격 삭제", DELETE_DATA_SUB = "가격과 기록이 사라집니다.", RESET = "모든 설정 초기화", RESET_SUB = "가격, 목록, 장부는 남습니다.", RELOAD_NOTE = "새 색상은 인터페이스를 다시 불러오면 나타납니다.", RELOAD = "다시 불러오기", OWN_COLOR = "직접 고르기", VERSION = "버전 %s",
+	S_history = "가격 기록 보관 기간", S_ledger = "장부 쓰기", S_ledgerDays = "장부 보관 기간", DATA_INFO = "이 경매장: 알려진 아이템 %s개, 판매 중 %s개, 갱신 %s.", DELETE_DATA = "이 경매장의 가격 삭제", DELETE_DATA_SUB = "가격과 기록이 사라집니다.", RESET = "모든 설정 초기화", RESET_SUB = "가격, 목록, 장부는 남습니다.", OWN_COLOR = "직접 고르기", VERSION = "버전 %s",
 
 	WELCOME = "새로운 경매장입니다. 모든 경매인 앞에서 저절로 열립니다.", W_START = "시작하기",
 	W_SCAN = "언제나 새로운 가격", W_SCAN_TEXT = "경매인을 찾을 때마다 시장 전체를 검색합니다. 평소 가격, 기록, 자료의 나이를 볼 수 있습니다.",
@@ -67,6 +67,7 @@ local L = {
 	W_LEDGER = "내 골드를 한눈에", W_LEDGER_TEXT = "장부는 수입과 지출을 보여 줍니다. 구매 목록은 아직 부족한 것을 압니다.",
 	W_OTHERS = "다른 경매장 애드온을 쓰시나요? 꺼 두세요. 그러지 않으면 여러 창이 열리고 검색이 서로 방해합니다.",
 
+	PAGE_mastercraft = "Mastercraft", MC_SCAN = "가격 검색", MC_STOP = "검색 중지", MC_SCAN_TIP = "기본 창의 탭처럼 Mastercraft의 가격 검색을 시작합니다. 그동안 AuctionKing의 빠른 검색은 기다립니다.", MC_TRACKER = "아이템 목록", MC_TRACKER_TIP = "이 창 옆에 Mastercraft의 목록을 표시하거나 숨깁니다.", MC_FOR = "용도", MC_ABOUT = "목록에 아직 필요한 것과 실시간 가격입니다. 아이템을 클릭하면 구매할 수 있습니다.", MC_EMPTY = "Mastercraft의 목록이 비어 있습니다. 그곳에서 제조법이나 아이템을 추적하면 여기에 나타납니다.", MC_NEED = "Mastercraft 애드온이 필요합니다.", MC_home = "홈", MC_professions = "전문 기술", MC_crafters = "제작자", MC_gold = "골드", MC_codex = "도감", MC_suggestions = "추천", MC_cooldowns = "재사용 대기시간", MC_alts = "부캐릭터",
 	MINIMAP_CLICK = "클릭: AuctionKing 열기", MINIMAP_RIGHT = "오른쪽 클릭: 설정",
 	SLASH_HELP = "명령어:", SLASH_OPEN = "창을 엽니다", SLASH_SCAN = "경매장을 검색합니다", SLASH_WORD = "<아이템>", SLASH_SEARCH = "아이템을 찾습니다",
 }

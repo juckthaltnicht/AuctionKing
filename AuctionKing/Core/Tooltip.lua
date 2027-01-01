@@ -14,7 +14,7 @@ local function add(tooltip, id)
 	local function line(text, price)
 		tooltip:AddDoubleLine(text, ns.Money(price * stack), 0.58, 0.62, 0.71, 1, 1, 1)
 	end
-	local cr, cg, cb = ns.RGB(db.accent)
+	local cr, cg, cb = ns.RGB(ns.Accent())
 	tooltip:AddLine("AuctionKing" .. (stack > 1 and " |cff949eb5x" .. stack .. "|r" or ""), cr, cg, cb)
 	if r then
 		if db.tipMin then

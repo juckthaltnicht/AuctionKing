@@ -2,10 +2,10 @@
 local _, ns = ...
 
 ns.DEFAULTS = {
-	replace = true, scale = 100, opacity = 100, minimap = true, minimapAngle = 200, accent = "f5b83d", coinIcons = false, sound = true, startPage = "home", keepPage = false,
+	replace = true, scale = 100, opacity = 100, minimap = true, minimapAngle = 200, theme = "royal", accent = "", animations = true, coinIcons = false, sound = true, startPage = "home", keepPage = false,
 	autoScan = true, quickScan = true, quickEvery = 15, rescan = true, speed = 2, scanChat = true,
 	web = true,
-	sync = "all", syncSend = true, syncReceive = true, syncCombat = false, syncChat = false, syncGuard = true,
+	sync = "all", syncFriends = true, syncSend = true, syncReceive = true, syncCombat = false, syncChat = false, syncGuard = true,
 	tip = true, tipMin = true, tipUsual = true, tipCount = true, tipSold = true, tipVendor = false, tipCraft = true, tipDust = true, tipAge = true, tipStack = true,
 	undercut = "copper", undercutPercent = 1, undercutCopper = 1, matchGoods = true, duration = 2, fallback = 110, floorVendor = true, nextItem = true, hideAll = false, fullStack = true, confirmPost = false, warnLow = 50, warnSellVendor = true, warnSellDust = true,
 	confirmBuy = true, warnHigh = 150, warnBuyVendor = true,
@@ -16,9 +16,9 @@ ns.DEFAULTS = {
 	ledger = true, ledgerDays = 180,
 }
 
-ns.ACCENTS = { "f5b83d", "40dcaa", "b07dff", "5aa9ff", "ff8a4c", "ff6b8f", "e4e8f0" }
+ns.ACCENTS = { "", "f5b83d", "40dcaa", "b07dff", "5aa9ff", "ff8a4c", "ff6b8f", "e4e8f0" }
 
--- { kind, key, ... }: header; toggle; slider low high; menu { value, text key }; accent; button action
+-- { kind, key, ... }: header; themes; toggle; slider low high; menu { value, text key }; accent; button action
 ns.SettingsPage = {
 	{ "header", "GENERAL" },
 	{ "toggle", "replace", desc = true },
@@ -26,7 +26,9 @@ ns.SettingsPage = {
 	{ "toggle", "keepPage" },
 	{ "slider", "scale", 60, 140 },
 	{ "slider", "opacity", 40, 100 },
+	{ "themes", "theme" },
 	{ "accent", "accent" },
+	{ "toggle", "animations" },
 	{ "toggle", "coinIcons" },
 	{ "toggle", "sound" },
 	{ "toggle", "minimap" },
@@ -37,9 +39,9 @@ ns.SettingsPage = {
 	{ "slider", "quickEvery", 2, 60, show = "quickScan" },
 	{ "menu", "speed", { 1, 2, 3 }, "SPEED_" },
 	{ "toggle", "scanChat" },
-	{ "toggle", "web", desc = true },
 	{ "header", "SYNC" },
 	{ "menu", "sync", { "all", "guild", "off" }, "SYNC_" },
+	{ "toggle", "syncFriends", desc = true, show = "sync=all" },
 	{ "toggle", "syncSend", desc = true, show = "sync" },
 	{ "toggle", "syncReceive", show = "sync" },
 	{ "toggle", "syncGuard", desc = true, show = "sync" },
@@ -109,7 +111,8 @@ local function check(key, value)
 				for _, v in ipairs(s[3]) do if v == value then return true end end
 				return false
 			end
-			if s[1] == "accent" then return value:match("^%x%x%x%x%x%x$") ~= nil end
+			if s[1] == "accent" then return value == "" or value:match("^%x%x%x%x%x%x$") ~= nil end -- empty: the one of the theme
+			if s[1] == "themes" then return ns.THEMES[value] ~= nil end
 		end
 	end
 	return true
@@ -124,6 +127,7 @@ function ns.LoadSettings()
 		if db.quickEvery == 5 then db.quickEvery = nil end
 		db.calm = true
 	end
+	if not db.theme and db.accent == "f5b83d" then db.accent = nil end -- the default before there were themes
 	for key, value in pairs(ns.DEFAULTS) do if not check(key, db[key]) then db[key] = value end end
 	for _, key in ipairs({ "houses", "names", "lists", "money", "vendor", "recipes", "sell", "levels", "wishes", "hidden", "trace" }) do if type(db[key]) ~= "table" then db[key] = {} end end
 	if db.locale ~= GetLocale() then db.names, db.locale = {}, GetLocale() end -- names are stored in the language of the game

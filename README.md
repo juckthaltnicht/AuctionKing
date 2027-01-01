@@ -16,8 +16,11 @@ A new auction house for World of Warcraft: one modern window for buying, selling
 - **Market:** deals, items worth more to a merchant or for disenchanting, rising and falling prices
 - **Crafting:** cost, profit and missing materials of your recipes
 - **Shopping lists and a ledger** of everything you earned and spent
+- **Categories** on the left, as in the standard auction house
+- **Mastercraft:** its shopping list with live prices and its scan in this window, if you also use that add-on
+- **Eight themes** with their own pictures and colors
 - **Upgrades:** gear for sale that makes you better, if you also use the add-on Forever Leveling BiS
-- **Live prices:** players with this add-on in the same auction house share prices with each other. You can limit this to your guild or switch it off.
+- **Live prices:** players with this add-on in the same auction house share every scan with each other, wherever they are in the world. Friends and groups connect players on different servers. You can limit this to your guild or switch it off.
 - **Prices in tooltips**, everywhere in the game
 - **Settings** for almost everything, including every warning
 - **10 languages**: English, German, French, Spanish, Italian, Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese
@@ -46,6 +49,7 @@ AuctionKing is made for **WoW Forever**.
 | `/ak scan` | Scans the auction house |
 | `/ak <item>` | Searches for an item |
 | `/ak news` | Shows what is new |
+| `/ak sync` | Shows who is connected and how |
 
 A button in the window takes you back to the standard auction house at any time.
 
@@ -64,7 +68,6 @@ npm test
 | --- | --- |
 | `AuctionKing/` | The add-on: Lua code, translations and textures |
 | `dev/art.js` | Draws all textures, icons and the logo (`npm run art`) |
-| `dev/data.js` | Builds the optional add-on AuctionKing_Data with prices and history from [Forever AH](https://forever-ah.com). The prices are not part of this repository. |
 | `dev/build.js` | Builds the package |
 | `dev/release.js`, `.github/workflows/` | Release every new version |
 | `dev/test/` | Tests in a stand-in for the game client. `shots.js` draws the pictures of this page and needs Microsoft Edge. |

@@ -3,6 +3,19 @@ local _, ns = ...
 
 ns.News = {
 	{
+		version = "1.4.0",
+		enUS = { "The live sync works: players find each other within seconds and share every scan, also with somebody in the forest.", "The complete scan is read faster and runs in the background.", "Categories on the left when buying: bags, soul bags and everything else with one click.", "With the add-on Mastercraft: its shopping list and scan in the AuctionKing window.", "Eight themes with their own pictures and colors." },
+		deDE = { "Der Live-Abgleich funktioniert: Spieler finden sich in Sekunden und teilen jeden Scan, auch mit jemandem im Wald.", "Der komplette Scan wird schneller gelesen und läuft im Hintergrund.", "Kategorien links beim Kaufen: Taschen, Seelentaschen und alles andere mit einem Klick.", "Mit dem Add-on Mastercraft: Einkaufsliste und Scan direkt im Fenster von AuctionKing.", "Acht Designs mit eigenen Bildern und Farben." },
+		frFR = { "Le partage en direct fonctionne : les joueurs se trouvent en quelques secondes et partagent chaque scan, même en forêt.", "Le scan complet est lu plus vite et continue en arrière-plan.", "Catégories à gauche à l'achat : sacs, sacs d'âme et tout le reste en un clic.", "Avec l'add-on Mastercraft : sa liste d'achats et son scan dans la fenêtre d'AuctionKing.", "Huit thèmes avec leurs propres images et couleurs." },
+		esES = { "La sincronización en vivo funciona: los jugadores se encuentran en segundos y comparten cada escaneo, también en el bosque.", "El escaneo completo se lee más rápido y sigue en segundo plano.", "Categorías a la izquierda al comprar: bolsas, bolsas de almas y todo lo demás con un clic.", "Con el add-on Mastercraft: su lista de compra y su escaneo en la ventana de AuctionKing.", "Ocho temas con sus propias imágenes y colores." },
+		itIT = { "La sincronizzazione dal vivo funziona: i giocatori si trovano in pochi secondi e condividono ogni scansione, anche nel bosco.", "La scansione completa viene letta più in fretta e prosegue in background.", "Categorie a sinistra per comprare: borse, borse dell'anima e tutto il resto con un clic.", "Con l'add-on Mastercraft: la sua lista della spesa e la sua scansione nella finestra di AuctionKing.", "Otto temi con immagini e colori propri." },
+		ptBR = { "A sincronização ao vivo funciona: os jogadores se encontram em segundos e compartilham cada varredura, até na floresta.", "A varredura completa é lida mais rápido e segue em segundo plano.", "Categorias à esquerda ao comprar: bolsas, bolsas de almas e todo o resto com um clique.", "Com o add-on Mastercraft: a lista de compras e a varredura dele na janela do AuctionKing.", "Oito temas com imagens e cores próprias." },
+		ruRU = { "Живой обмен работает: игроки находят друг друга за секунды и делятся каждым сканированием, даже в лесу.", "Полное сканирование читается быстрее и идёт в фоне.", "Категории слева при покупке: сумки, сумки душ и всё остальное одним щелчком.", "С модификацией Mastercraft: её список покупок и сканирование в окне AuctionKing.", "Восемь тем со своими картинками и цветами." },
+		koKR = { "실시간 공유가 작동합니다. 플레이어들이 몇 초 만에 서로를 찾고, 숲에 있어도 모든 검색 결과를 나눕니다.", "전체 검색을 더 빨리 읽고 뒤에서 계속합니다.", "구매 화면 왼쪽에 분류: 가방, 영혼 가방 등 모두 클릭 한 번으로.", "애드온 Mastercraft 사용 시: 구매 목록과 검색을 AuctionKing 창에서.", "고유한 그림과 색을 가진 테마 여덟 가지." },
+		zhCN = { "实时共享可用了：玩家几秒内就能找到彼此并共享每次扫描，在森林里也能收到。", "完整扫描读取更快，并在后台进行。", "购买时左侧有分类：背包、灵魂袋等一键查看。", "安装 Mastercraft 插件后：它的购物清单和扫描直接在 AuctionKing 窗口中。", "八个主题，各有自己的图片和颜色。" },
+		zhTW = { "即時分享可用了：玩家幾秒內就能找到彼此並分享每次掃描，在森林裡也能收到。", "完整掃描讀取更快，並在背景進行。", "購買時左側有分類：背包、靈魂袋等一鍵查看。", "安裝 Mastercraft 插件後：它的購物清單和掃描直接在 AuctionKing 視窗中。", "八個主題，各有自己的圖片和顏色。" },
+	},
+	{
 		version = "1.3.5",
 		enUS = { "Items with a price warning can be sold: the game had blocked the click in the question." },
 		deDE = { "Gegenstände mit Preiswarnung lassen sich verkaufen: Das Spiel hatte den Klick im Fragefenster blockiert." },

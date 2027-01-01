@@ -39,7 +39,7 @@ module.exports = ({ w, G, g, T, R, Lua, Table, region, UIParent, bad, bytes, isn
     ReplicateItems() { open('ReplicateItems'); ah.full++; if (ah.silent || w.now - ah.lastFull < 900) return; ah.lastFull = w.now; ah.copy = ah.offers.map((o) => ({ ...o })); fire(1, 'REPLICATE_ITEM_LIST_UPDATE'); fire(1.4, 'REPLICATE_ITEM_LIST_UPDATE'); },
     GetNumReplicateItems: () => [(ah.copy || []).length],
     GetReplicateItemLink(i) { const o = ah.copy[i]; if (w.now < (ah.linksAt || 0)) return []; return [o.id === 9402 ? `|cff0070dd|Hitem:9402::::::::60::::1:1234|h[Earthborn Kilt of the Bear]|h|r` : link(o.id)]; }, GetReplicateItemInfo(i) { const o = ah.copy[i], it = by.get(o.id); if (ah.holes && i % ah.holes === 0) return []; return [w.loaded.has(o.id) ? bytes(it[1]) : '', icon(o.id), o.n, it[2], true, 1, '', 0, 0, o.unit * o.n, 0, undefined, undefined, undefined, undefined, 0, o.id, true]; },
-    SendBrowseQuery(q) { open('SendBrowseQuery'); if (typeof q.get('searchString') !== 'string') bad('searchString'); sortsOk(q.get('sorts')); const cf = q.get('itemClassFilters'), c = cf && cf.get(1), s = q.get('searchString').toLowerCase(); ah.query = q; ah.browse = { at: 0, shown: [], ids: [...new Set(ah.offers.map((o) => o.id))].filter((id) => bytes(by.get(id)[1]).toLowerCase().includes(s) && (!c || by.get(id)[3] === c.get('classID') && (c.get('subClassID') === undefined || by.get(id)[4] === c.get('subClassID')))).sort((a, b) => a - b) }; if (!ah.mute) page(true); },
+    SendBrowseQuery(q) { open('SendBrowseQuery'); if (typeof q.get('searchString') !== 'string') bad('searchString'); sortsOk(q.get('sorts')); const cf = q.get('itemClassFilters'), c = cf && cf.get(1), fits = (id) => { for (let i = 1; i <= cf.n; i++) { const f = cf.get(i), t = f.get('inventoryType'); if (by.get(id)[3] === f.get('classID') && (f.get('subClassID') === undefined || by.get(id)[4] === f.get('subClassID')) && (t === undefined || t === { INVTYPE_NECK: 2, INVTYPE_BODY: 4, INVTYPE_LEGS: 7 }[SLOT[id]])) return true; } return false; }, s = q.get('searchString').toLowerCase(); ah.query = q; ah.browse = { at: 0, shown: [], ids: [...new Set(ah.offers.map((o) => o.id))].filter((id) => bytes(by.get(id)[1]).toLowerCase().includes(s) && (!c || fits(id))).sort((a, b) => a - b) }; if (!ah.mute) page(true); },
     SearchForItemKeys(k, s) { open('SearchForItemKeys'); sortsOk(s); const ids = []; for (let i = 1; i <= k.n; i++) ids.push(isKey(k.get(i))); ah.browse = { at: 0, shown: [], ids: ids.filter((id) => rows(id).length) }; page(true); },
     GetBrowseResults: () => [list(ah.browse.shown.map(browseRow))], HasFullBrowseResults: () => [ah.browse.at >= ah.browse.ids.length], RequestMoreBrowseResults() { open('RequestMoreBrowseResults'); page(false); },
     SendSearchQuery(k, s) { open('SendSearchQuery'); sortsOk(s); const id = isKey(k); if (goods(id)) fire(0.2, 'COMMODITY_SEARCH_RESULTS_UPDATED', id); else fire(0.2, 'ITEM_SEARCH_RESULTS_UPDATED', k); },
@@ -106,15 +106,21 @@ module.exports = ({ w, G, g, T, R, Lua, Table, region, UIParent, bad, bytes, isn
   w.merchant = [[2320, 10, 1], [14341, 5000, 1]];
   g({ GetMerchantNumItems: () => [w.merchant.length], GetMerchantItemID: (i) => [w.merchant[i - 1][0]], C_MerchantFrame: T({ GetItemInfo: (i) => [T({ price: w.merchant[i - 1][1], stackCount: w.merchant[i - 1][2], numAvailable: -1, hasExtendedCost: false })] }) });
 
-  // Add-on messages: w.net is shared by several clients
-  w.joined = new Map();
-  g({ JoinTemporaryChannel(n) { if (!w.noChannels) w.joined.set(n, w.joined.size + 5); }, LeaveChannelByName(n) { w.joined.delete(n); }, GetChannelName: (n) => [w.joined.get(n) || 0],
-    C_ChatInfo: T({ RegisterAddonMessagePrefix(p) { if (p.length > 16) bad('prefix too long'); w.prefix = p; }, InChatMessagingLockdown: () => [!!w.lockdown], AreOutgoingAddonChatMessagesRestricted: () => [false],
+  // Add-on messages as in WoW Forever: AreOutgoingAddonChatMessagesRestricted is always true, and it means nothing.
+  // w.addon collects what is sent; w.full: names of channels that refuse; w.friends / w.bnet: who can be reached directly.
+  w.joined = new Map(); w.full = new Set(); w.friends = []; w.bnet = [];
+  const sentAt = {}, budget = (p) => { const l = (sentAt[p] = (sentAt[p] || []).filter((t) => w.now - t < 10)); if (l.length >= 10 + 9) { w.throttled = (w.throttled || 0) + 1; return false; } l.push(w.now); return true; }; w.prefixes = new Set();
+  const check = (p, text) => { if (!w.prefixes.has(p)) bad('unknown prefix ' + p); if (text.length > 255) bad('message too long: ' + text.length); if (!/^[\x20-\x7e]*$/.test(text)) bad('odd letters in a message'); };
+  g({ JoinTemporaryChannel(n) { if (w.noChannels) return; w.joins = (w.joins || 0) + 1; w.joined.set(n, 5 + Math.max(0, ...[...w.joined.values()].map((x) => x - 4))); if (w.full.has(n)) fire(0.3, 'CHAT_MSG_CHANNEL_NOTICE', 'NOT_ALLOWED_IN_CHANNEL', '', '', n, '', '', 0, w.joined.get(n), n); }, LeaveChannelByName(n) { w.joined.delete(n); }, GetChannelName: (n) => [w.joined.get(n) || 0],
+    IsInRaid: () => [!!w.raid], BNGetNumFriends: () => [w.bnet.length], BNSendGameData(id, p, text) { check(p, text); w.addon.push([p, text, 'BN', id]); },
+    C_FriendList: T({ GetNumFriends: () => [w.friends.length], GetFriendInfoByIndex: (i) => [T({ name: bytes(w.friends[i - 1]), connected: true })] }),
+    C_BattleNet: T({ GetFriendAccountInfo: (i) => [T({ gameAccountInfo: T({ isOnline: true, clientProgram: 'WoW', gameAccountID: w.bnet[i - 1] }) })], GetGameAccountInfoByID: (id) => [T({ characterName: 'Friend' + id })] }),
+    C_ChatInfo: T({ RegisterAddonMessagePrefix(p) { if (p.length > 16) bad('prefix too long'); w.prefixes.add(p); }, InChatMessagingLockdown: () => [!!w.lockdown], AreOutgoingAddonChatMessagesRestricted: () => [true],
       SendAddonMessage(p, text, type, target) {
-        if (text.length > 255) bad('message too long: ' + text.length); if (!/^[\x20-\x7e]*$/.test(text)) bad('odd letters in a message');
-        w.sentAt = (w.sentAt || []).filter((t) => w.now - t < 10); if (w.sentAt.length >= 10 + 9) { w.throttled = (w.throttled || 0) + 1; return [3]; } w.sentAt.push(w.now);
-        let name; if (type === 'CHANNEL') { name = [...w.joined].find(([, id]) => id === target); if (!name) return [7]; name = name[0]; } else if (type !== 'GUILD') bad('unexpected type ' + type);
-        w.addon.push([p, text, type, name]); return [0];
+        check(p, text); if (w.lockdown) return [11];
+        if (type !== 'WHISPER' && !budget(p)) return [3];
+        let to; if (type === 'CHANNEL') { to = [...w.joined].find(([, id]) => id === target); if (!to || w.full.has(to[0])) return [7]; to = to[0]; } else if (type === 'WHISPER') to = target; else if (!['GUILD', 'PARTY', 'RAID'].includes(type)) bad('unexpected type ' + type);
+        w.addon.push([p, text, type, to]); return [0];
       } }) });
 };
 module.exports.ITEMS = ITEMS;

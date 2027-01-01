@@ -7,9 +7,11 @@ local function tooltip(owner, anchor)
 	GameTooltip:SetOwner(owner, anchor)
 	GameTooltip:SetText("AuctionKing", 1, 1, 1)
 	GameTooltip:AddDoubleLine(L.UPDATED, ns.Ago(P.house and P.house.at), 0.58, 0.62, 0.71, 1, 1, 1)
+	local old = ns.Web.Note()
+	if old then GameTooltip:AddLine(old, 0.96, 0.72, 0.24, true) end
 	GameTooltip:AddDoubleLine(L.PLAYERS, tostring(ns.Sync.Peers()), 0.58, 0.62, 0.71, 1, 1, 1)
-	GameTooltip:AddLine(L.MINIMAP_CLICK, ns.RGB(ns.db.accent))
-	GameTooltip:AddLine(L.MINIMAP_RIGHT, ns.RGB(ns.db.accent))
+	GameTooltip:AddLine(L.MINIMAP_CLICK, ns.RGB(ns.Accent()))
+	GameTooltip:AddLine(L.MINIMAP_RIGHT, ns.RGB(ns.Accent()))
 	GameTooltip:Show()
 end
 local function click(mouse)
@@ -64,6 +66,8 @@ SlashCmdList.AUCTIONKING = function(input)
 		ns.UI.ToggleWindow()
 	elseif command == "scan" then
 		if ns.AH.open then ns.Scan.Full(true) else ns.Say(ns.L.NEED_AH) end
+	elseif command == "sync" then
+		ns.Sync.Report()
 	elseif command == "news" then
 		ns.UI.Open("news")
 	elseif command == "help" then

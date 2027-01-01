@@ -6,12 +6,13 @@ local C = UI.Colors
 local L
 local W, H, NAV, TOP, FOOT = 1100, 700, 190, 54, 30
 UI.PW, UI.PH, UI.PAD = W - NAV, H - TOP - FOOT, 20
-local MAIN = { "home", false, "buy", "upgrades", "watch", "sell", "mine", false, "market", "craft", "lists", "ledger" } -- false: a line
+local MAIN = { "home", false, "buy", "upgrades", "watch", "sell", "mine", false, "market", "craft", "mastercraft", "lists", "ledger" } -- false: a line
 local EXTRA = { "gear", "news" }
 
 local window
 local pages, nav = {}, {}
 UI.Builders = {}
+UI.GLASS = 0.9 -- the picture behind shines through the cards a little
 
 function UI.IsOpen() return window ~= nil and window:IsShown() end
 
@@ -149,7 +150,7 @@ function UI.Head(parent, text, x, y, width)
 	t:SetWordWrap(false)
 	t:SetText(text)
 	local line = parent:CreateTexture(nil, "ARTWORK")
-	line:SetColorTexture(C.line[1], C.line[2], C.line[3])
+	UI.Solid(line, C.line)
 	line:SetSize(math.max(1, width - t:GetUnboundedStringWidth() - 10), 1)
 	line:SetPoint("LEFT", t, "RIGHT", 10, 0)
 	return t
@@ -158,7 +159,7 @@ end
 function UI.Card(parent, width, height)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetSize(width, height)
-	UI.Sliced(f, "card", C.panel, "BACKGROUND", 0)
+	UI.Sliced(f, "card", C.panel, "BACKGROUND", 0, UI.GLASS)
 	UI.Sliced(f, "cardline", C.line, "BORDER", 0)
 	return f
 end
@@ -324,21 +325,44 @@ local BADGE = {
 	market = function() return #UI.MarketRows("deals"), C.accent end,
 }
 
+-- The mark of the chosen page glides from one entry to the next.
+local mark
+local function buildMark()
+	mark = CreateFrame("Frame", nil, window)
+	mark:SetSize(NAV - 20, 36)
+	mark:SetFrameLevel(window:GetFrameLevel() + 1)
+	UI.Sliced(mark, "button", C.card, "BACKGROUND", 1)
+	local shine = mark:CreateTexture(nil, "BORDER")
+	shine:SetTexture(ns.TEX .. "fade")
+	shine:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 0.22)
+	shine:SetPoint("TOPLEFT", 4, -1) shine:SetPoint("BOTTOMRIGHT", -4, 1)
+	local edge = mark:CreateTexture(nil, "ARTWORK")
+	UI.Solid(edge, C.accent)
+	edge:SetSize(3, 20)
+	edge:SetPoint("LEFT", 0, 0)
+	mark:Hide()
+end
+local function moveMark()
+	local goal
+	for _, b in ipairs(nav) do if b.id == UI.page then goal = b.y end end
+	if goal == mark.goal then return end
+	local from = mark.goal and mark.y or goal
+	mark.goal = goal
+	mark:SetShown(goal ~= nil)
+	if goal then UI.Move(mark, 0.22, function(p)
+		mark.y = from + (goal - from) * p
+		mark:SetPoint("TOPLEFT", 10, mark.y)
+	end) end
+end
+
 local function navButton(id, y)
 	local b = CreateFrame("Button", nil, window)
 	b:SetSize(NAV - 20, 36)
 	b:SetPoint("TOPLEFT", 10, y)
 	local over = UI.Fill(b, C.card, 0.6)
 	over:SetAlpha(0)
-	local fill = UI.Sliced(b, "button", C.card, "BACKGROUND", 1)
-	local shine = b:CreateTexture(nil, "BORDER")
-	shine:SetTexture(ns.TEX .. "fade")
-	shine:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 0.22)
-	shine:SetPoint("TOPLEFT", 4, -1) shine:SetPoint("BOTTOMRIGHT", -4, 1)
-	local edge = b:CreateTexture(nil, "ARTWORK")
-	edge:SetColorTexture(unpack(C.accent))
-	edge:SetSize(3, 20)
-	edge:SetPoint("LEFT", 0, 0)
+	b:SetFrameLevel(window:GetFrameLevel() + 3) -- above the mark
+	b.id, b.y = id, y
 	local icon = UI.Icon(b, id, 16, C.muted)
 	icon:SetPoint("LEFT", 14, 0)
 	local t = UI.Text(b, 13, C.muted)
@@ -356,7 +380,6 @@ local function navButton(id, y)
 	end
 	function b:Refresh()
 		local on = UI.page == id
-		fill:SetShown(on) shine:SetShown(on) edge:SetShown(on)
 		icon:SetVertexColor(unpack(on and C.accent or C.muted))
 		t:SetTextColor(unpack(on and C.text or C.muted))
 		if not pill then return end
@@ -372,7 +395,7 @@ local function navButton(id, y)
 	nav[#nav + 1] = b
 end
 
--- Soft light behind everything
+-- The picture of the theme and soft light behind everything
 local function backdrop()
 	local clip = CreateFrame("Frame", nil, window)
 	clip:SetPoint("TOPLEFT", 2, -2) clip:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -388,19 +411,35 @@ local function backdrop()
 		t:SetSize(w, h)
 		t:SetPoint("CENTER", f, "TOPLEFT", x, y)
 	end
-	light(C.violet, 0.2, 1100, 760, 900, -40)
-	light(C.accent, 0.13, 820, 520, 260, -20)
-	light(C.violet, 0.1, 900, 500, 300, -700)
+	local art = f:CreateTexture(nil, "BACKGROUND", nil, 0)
+	art:SetAllPoints()
+	local function strength() return ns.Theme().art * ns.db.opacity / 100 end
+	local function picture()
+		art:SetTexture(ns.ThemePicture(ns.Theme().id))
+		UI.Move(art, 0.5, function(p) art:SetAlpha(strength() * p) end)
+	end
+	picture()
+	ns.Listen("THEME", picture)
+	ns.Listen("SETTING", function(key) if key == "opacity" then art:SetAlpha(strength()) end end)
+	-- While the window opens, the picture comes a little closer.
+	function window:Arrive()
+		UI.Move("window", 0.22, function(p) window:SetAlpha(p) end)
+		UI.Move("arrive", 1.1, function(p) local cut = 0.035 * p art:SetTexCoord(cut, 1 - cut, cut, 1 - cut) end)
+	end
+	light(C.violet, 0.12, 1100, 760, 900, -40)
+	light(C.accent, 0.1, 820, 520, 260, -20)
+	local calm = f:CreateTexture(nil, "BACKGROUND", nil, 2) -- less of the picture where the pages are read
+	UI.Solid(calm, C.bg, 0.45)
+	calm:SetPoint("TOPLEFT", NAV - 1, -TOP + 2) calm:SetPoint("BOTTOMRIGHT")
 	local side = f:CreateTexture(nil, "BACKGROUND", nil, 2)
 	side:SetColorTexture(0, 0, 0, 0.22)
-	side:SetPoint("TOPLEFT", 0, -TOP + 2) side:SetPoint("BOTTOMLEFT", 0, FOOT - 2)
+	side:SetPoint("TOPLEFT", 0, -TOP + 2) side:SetPoint("BOTTOMLEFT")
 	side:SetWidth(NAV - 2)
 end
 
 function UI.Build()
 	L = ns.L
-	local r, g, b = ns.RGB(ns.db.accent)
-	C.accent[1], C.accent[2], C.accent[3] = r, g, b
+	UI.WearTheme()
 	window = CreateFrame("Frame", "AuctionKingWindow", UIParent)
 	UI.window = window
 	window:Hide() -- before its scripts are set: hiding it later closes the auction house
@@ -427,6 +466,7 @@ function UI.Build()
 		local cx, cy = UIParent:GetCenter()
 		ns.db.pos = { x = x - cx / s, y = y - cy / s }
 	end)
+	window:SetScript("OnShow", function() window:Arrive() end)
 	window:SetScript("OnHide", function()
 		UI.CloseMenu()
 		UI.CloseAsk()
@@ -449,7 +489,9 @@ function UI.Build()
 	logo:SetPoint("TOPLEFT", 14, -9)
 	local name = UI.Text(window, 16)
 	name:SetPoint("TOPLEFT", 58, -19)
-	name:SetText("Auction|cff" .. ns.Hex(unpack(C.accent)) .. "King|r")
+	local function brand() name:SetText("Auction|cff" .. ns.Hex(unpack(C.accent)) .. "King|r") end
+	brand()
+	ns.Listen("THEME", function() brand() refresh() end)
 	local title = UI.Text(window, 17)
 	title:SetPoint("TOPLEFT", NAV + UI.PAD, -18)
 	title:SetWordWrap(false)
@@ -467,7 +509,7 @@ function UI.Build()
 	local back = UI.Sliced(scan, "round", C.white, "BORDER", 2, 0.1)
 	back:SetAlpha(0)
 	local done = scan:CreateTexture(nil, "BORDER", nil, 1)
-	done:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.4)
+	UI.Solid(done, C.accent, 0.4)
 	done:SetPoint("LEFT", 3, 0)
 	done:SetHeight(24)
 	local icon = UI.Icon(scan, "scan", 14)
@@ -492,20 +534,22 @@ function UI.Build()
 	window.scan = scan
 
 	local line = window:CreateTexture(nil, "ARTWORK")
-	line:SetColorTexture(C.line[1], C.line[2], C.line[3])
+	UI.Solid(line, C.line)
 	line:SetWidth(1)
 	line:SetPoint("TOPLEFT", NAV, -TOP) line:SetPoint("BOTTOMLEFT", NAV, FOOT)
 	local foot = window:CreateTexture(nil, "ARTWORK")
-	foot:SetColorTexture(C.line[1], C.line[2], C.line[3])
+	UI.Solid(foot, C.line)
 	foot:SetHeight(1)
 	foot:SetPoint("BOTTOMLEFT", 1, FOOT) foot:SetPoint("BOTTOMRIGHT", -1, FOOT)
 
+	buildMark()
 	local y = -TOP - 10
 	for _, id in ipairs(MAIN) do
 		if id == "upgrades" and not ns.Upgrades.API() then -- needs Forever Leveling BiS
+		elseif id == "mastercraft" and not ns.Mastercraft.Loaded() then -- needs Mastercraft
 		elseif id then navButton(id, y) y = y - 39 else
 			local t = window:CreateTexture(nil, "ARTWORK")
-			t:SetColorTexture(C.line[1], C.line[2], C.line[3], 0.6)
+			UI.Solid(t, C.line, 0.6)
 			t:SetSize(NAV - 44, 1)
 			t:SetPoint("TOPLEFT", 22, y - 5)
 			y = y - 14
@@ -514,27 +558,58 @@ function UI.Build()
 	for i, id in ipairs(EXTRA) do navButton(id, -H + FOOT + 84 - (i - 1) * 39) end
 
 	-- Status line
-	local dot = window:CreateTexture(nil, "ARTWORK")
-	dot:SetTexture(ns.TEX .. "circle")
-	dot:SetSize(8, 8)
-	dot:SetPoint("BOTTOMLEFT", 16, 11)
 	local sync = CreateFrame("Button", nil, window)
 	sync:SetPoint("BOTTOMLEFT", 8, 3)
-	sync:SetSize(420, 24)
+	sync:SetSize(424, 24)
+	local over = UI.Pill(sync, C.white, 0.07, "BACKGROUND")
+	over:SetAllPoints()
+	over.full = 0.07
+	over:SetAlpha(0)
+	local crowd = UI.Pill(sync, C.good, 0.16, "BORDER") -- behind the number of players
+	crowd:SetPoint("LEFT", 2, 0)
+	local ring = sync:CreateTexture(nil, "ARTWORK")
+	ring:SetTexture(ns.TEX .. "circle")
+	ring:SetPoint("CENTER", sync, "LEFT", 13, 0)
+	ring:SetSize(8, 8)
+	ring:SetAlpha(0)
+	local dot = sync:CreateTexture(nil, "ARTWORK", nil, 1)
+	dot:SetTexture(ns.TEX .. "circle")
+	dot:SetSize(8, 8)
+	dot:SetPoint("CENTER", sync, "LEFT", 13, 0)
+	local who = UI.Text(sync, 11, C.good)
+	who:SetPoint("LEFT", 23, 0)
+	who:SetWordWrap(false)
 	local st = UI.Text(sync, 11, C.muted)
-	st:SetPoint("LEFT", 24, 0) st:SetPoint("RIGHT", 0, 0)
+	st:SetPoint("RIGHT", -8, 0)
 	st:SetWordWrap(false)
+	-- A ring runs out of the dot: once for somebody new or new prices, again and again while prices are on their way.
+	local beating, peers, got
+	local function beat()
+		beating = true
+		ring:SetVertexColor(dot:GetVertexColor())
+		UI.Move("beat", 1, function(p) ring:SetSize(8 + 16 * p, 8 + 16 * p) ring:SetAlpha(0.55 * (1 - p)) end)
+		C_Timer.After(1.2, function()
+			beating = nil
+			if window:IsShown() and ns.db.animations and (ns.Sync.receiving or ns.Sync.sending) then beat() end
+		end)
+	end
 	sync:SetScript("OnEnter", function(self)
 		local S = ns.Sync
+		UI.Fade(over, 1)
 		GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
 		GameTooltip:SetText(L.SYNC, 1, 1, 1)
 		GameTooltip:AddLine(L["SYNC_STATE_" .. S.State()], 0.75, 0.78, 0.85, true)
 		GameTooltip:AddDoubleLine(L.PLAYERS, tostring(S.Peers()), 0.58, 0.62, 0.71, 1, 1, 1)
+		local names = {}
+		for name in pairs(S.peers) do names[#names + 1] = name:match("^[^-]+") end
+		table.sort(names)
+		if #names > 12 then names[13] = "..." end
+		if #names > 0 then GameTooltip:AddLine(table.concat(names, ", ", 1, math.min(#names, 13)), C.good[1], C.good[2], C.good[3], true) end
 		if S.last then GameTooltip:AddDoubleLine(L.SYNC_LAST, S.last.name .. ", " .. ns.Ago(S.last.at), 0.58, 0.62, 0.71, 1, 1, 1) end
 		GameTooltip:AddDoubleLine(L.SYNC_COUNT, ns.Number(S.got), 0.58, 0.62, 0.71, 1, 1, 1)
 		GameTooltip:Show()
 	end)
-	sync:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	sync:SetScript("OnLeave", function() UI.Fade(over, 0) GameTooltip:Hide() end)
 	sync:SetScript("OnClick", function() UI.Click() UI.Show("gear") pages.gear:Jump("SYNC") end)
 	window.status = UI.Text(window, 12, C.accent, "CENTER")
 	window.status:SetPoint("BOTTOMLEFT", 436, 9)
@@ -545,6 +620,7 @@ function UI.Build()
 
 	function window:Update()
 		for _, n in ipairs(nav) do n:Refresh() end
+		moveMark()
 		title:SetText(L["PAGE_" .. UI.page])
 		game:SetShown(ns.AH.open)
 		scan:ClearAllPoints()
@@ -552,7 +628,12 @@ function UI.Build()
 		local S, p = ns.Sync, ns.Prices
 		local kind, wait = ns.Scan.kind, ns.Scan.Wait()
 		done:SetShown(kind ~= nil)
-		done:SetWidth(math.max(1, 190 * (ns.Scan.progress or 0)))
+		local to = math.max(1, 190 * (ns.Scan.progress or 0))
+		if to ~= done.to then
+			local from = kind and done.to and done.to < to and done.to or to
+			done.to = to
+			UI.Move("scan", 0.3, function(k) done:SetWidth(from + (to - from) * k) end)
+		end
 		text:SetText(kind == "quick" and ns.AH.Held() and L.SCAN_PAUSED or kind == "full" and L.SCANNING_FULL or kind and L.SCANNING_QUICK or L.SCAN)
 		UI.Fit(text, 152, 12)
 		scan:SetAlpha(ns.AH.open and 1 or 0.5)
@@ -561,11 +642,19 @@ function UI.Build()
 		dot:SetVertexColor(unpack(state == "on" and C.good or state == "off" and C.danger or C.gold))
 		local age = L.DATA_AGE:format(ns.Ago(p.house.at))
 		if S.receiving then age = L.SYNC_RECEIVING:format(math.floor(S.receiving * 100))
-		elseif S.sending then age = age .. "  ·  " .. L.SYNC_SENDING
-		elseif state == "on" then age = age .. "  ·  " .. L.SYNC_ON:format(S.Peers())
-		elseif state == "alone" then age = age .. "  ·  " .. L.SYNC_ALONE end
+		elseif S.sending then age = age .. "  ·  " .. L.SYNC_SENDING end
+		local n = S.Peers()
+		who:SetText(state == "on" and L.SYNC_ON:format(n) or state == "alone" and L.SYNC_ALONE or L["SYNC_STATE_" .. state])
+		who:SetTextColor(unpack(state == "on" and C.good or C.muted))
+		UI.Fit(who, 210, 11)
+		local wide = math.ceil(who:GetUnboundedStringWidth())
+		crowd:SetSize(wide + 32, 20)
+		crowd:SetShown(state == "on")
+		st:SetPoint("LEFT", wide + 44, 0)
 		st:SetText(age)
-		UI.Fit(st, 392, 11)
+		UI.Fit(st, 424 - 52 - wide, 11)
+		if not beating and (S.receiving or S.sending or peers and n > peers or got and S.got ~= got) then beat() end
+		peers, got = n, S.got
 		money:SetText(ns.Money(GetMoney(), true))
 	end
 

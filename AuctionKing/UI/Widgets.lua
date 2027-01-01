@@ -23,6 +23,67 @@ local C = {
 }
 UI.Colors = C
 
+-- Plain areas have no colour that can be read back, so they are remembered. alpha: 0 to 1
+local solids, roots = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+function UI.Solid(t, color, alpha)
+	local s = solids[t] or {}
+	s[1], s[2], solids[t] = color, alpha or 1, s
+	t:SetColorTexture(color[1], color[2], color[3], alpha or 1)
+end
+
+--------------------------------------------------------------------------------
+-- Themes. The tables in C stay the same and get new values. Everything that is already drawn is found by its
+-- old colour, so no part of the window has to know about themes. Frames with .ownColors are left alone.
+--------------------------------------------------------------------------------
+
+local KEYS = { "bg", "deep", "panel", "card", "hover", "line", "text", "muted", "accent", "ink", "danger", "good", "gold", "violet" }
+local worn
+
+local function dress(frame, new)
+	if frame.ownColors then return end
+	for _, r in ipairs({ frame:GetRegions() }) do
+		local text = r:GetObjectType() == "FontString"
+		if not solids[r] and (text or r:GetObjectType() == "Texture") then
+			local red, green, blue
+			if text then red, green, blue = r:GetTextColor() else red, green, blue = r:GetVertexColor() end
+			local color = red and new[ns.Hex(red, green, blue)]
+			if color then
+				local alpha = r:GetAlpha()
+				if text then r:SetTextColor(unpack(color)) else r:SetVertexColor(unpack(color)) end
+				r:SetAlpha(alpha)
+			end
+		end
+	end
+	if frame:GetObjectType() == "EditBox" then
+		local color = new[ns.Hex(frame:GetTextColor())]
+		if color then frame:SetTextColor(unpack(color)) end
+	end
+	for _, child in ipairs({ frame:GetChildren() }) do dress(child, new) end
+end
+
+function UI.WearTheme()
+	local theme, accent = ns.Theme(), ns.Accent()
+	if worn == theme.id .. accent then return end
+	worn = theme.id .. accent
+	local before, used, new = {}, {}, {}
+	for _, key in ipairs(KEYS) do before[key] = ns.Hex(unpack(C[key])) end
+	local r, g, b = ns.RGB(accent)
+	local ink = r * 0.3 + g * 0.59 + b * 0.11 > 0.42 and { r * 0.11, g * 0.1, b * 0.13 } or { 0.98, 0.98, 1 } -- letters on the main colour
+	for _, key in ipairs(KEYS) do
+		local red, green, blue
+		if key == "ink" then red, green, blue = unpack(ink) else red, green, blue = ns.RGB(key == "accent" and accent or theme[key]) end
+		-- Two equal colours could not be told apart the next time.
+		while used[ns.Hex(red, green, blue)] do blue = blue > 0.5 and blue - 1 / 255 or blue + 1 / 255 end
+		used[ns.Hex(red, green, blue)] = true
+		C[key][1], C[key][2], C[key][3] = red, green, blue
+		new[before[key]] = C[key]
+	end
+	for t, s in pairs(solids) do t:SetColorTexture(s[1][1], s[1][2], s[1][3], s[2]) end
+	for frame in pairs(roots) do dress(frame, new) end
+	ns.Fire("THEME")
+end
+ns.Listen("SETTING", function(key) if key == "theme" or key == "accent" then UI.WearTheme() end end)
+
 function UI.Text(parent, size, color, justify)
 	local fs = parent:CreateFontString(nil, "OVERLAY")
 	fs:SetFontObject(GameFontNormal)
@@ -47,7 +108,9 @@ end
 -- A picture whose corners keep their size. out: how far it reaches beyond the frame
 local MARGIN = { round = 10, border = 10, button = 10, card = 14, cardline = 14, shadow = 30 }
 local function sliced(frame, file, color, layer, level, alpha, out)
-	local t, m = frame:CreateTexture(nil, layer, nil, level), MARGIN[file]
+	local t, m, root = frame:CreateTexture(nil, layer, nil, level), MARGIN[file], frame
+	while root:GetParent() and root:GetParent() ~= UIParent do root = root:GetParent() end
+	roots[root] = true
 	t:SetTexture(ns.TEX .. file)
 	t:SetTextureSliceMargins(m, m, m, m)
 	t:SetVertexColor(color[1], color[2], color[3], alpha or 1)
@@ -88,6 +151,7 @@ driver:SetScript("OnUpdate", function(self, passed)
 	if not busy and not next(running) then self:Hide() end
 end)
 function UI.Move(key, time, fn)
+	if not ns.db.animations then running[key] = nil fn(1) return end
 	running[key] = { at = 0, time = time, fn = fn }
 	fn(0)
 	driver:Show()
@@ -253,7 +317,7 @@ function UI.Scroll(parent, width, height)
 	bar:SetMinMaxValues(0, 0)
 	bar:SetValue(0)
 	local thumb = bar:CreateTexture(nil, "OVERLAY")
-	thumb:SetColorTexture(C.hover[1], C.hover[2], C.hover[3])
+	UI.Solid(thumb, C.hover)
 	thumb:SetSize(4, 40)
 	bar:SetThumbTexture(thumb)
 	bar:SetScript("OnValueChanged", function(_, v) area:SetVerticalScroll(v) end)
@@ -391,7 +455,7 @@ function UI.Slider(parent, width, low, high, get, set, o)
 	s:SetObeyStepOnDrag(true)
 	local function line(color)
 		local t = s:CreateTexture(nil, "ARTWORK")
-		t:SetColorTexture(unpack(color))
+		UI.Solid(t, color)
 		t:SetHeight(4)
 		t:SetPoint("LEFT", 2, 0)
 		return t

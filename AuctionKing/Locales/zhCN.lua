@@ -4,18 +4,18 @@ local _, ns = ...
 local L = {
 	GOLD = "金", SILVER = "银", COPPER = "铜", T_NOW = "不到1分钟", T_MIN = "%d分钟", T_HOUR = "%d小时", T_DAY = "%d天", DAYS = "%d天", JUST_NOW = "刚刚", AGO = "%s前", NEVER = "从未", LOADING = "载入中 ...",
 	OK = "确定", CANCEL = "取消", CLOSE = "关闭", DELETE = "删除", BACK = "返回", ALL = "全部", NEW = "新建", REMOVE = "移除",
-	SOLD_DAY = "每日售出", S_tipSold = "每日售出数量", S_web = "使用数据插件的价格", D_web = "需要 AuctionKing_Data。价格和历史来自 Forever AH 与 Battle.net API。", PAGE_home = "概览", HELLO = "你好，%s！", MY_GOLD = "你的金币", LAST_DAYS = "最近 14 天", SEE_ALL = "显示全部", TREND = "走势", PAGE_buy = "购买", PAGE_sell = "出售", PAGE_mine = "我的拍卖", PAGE_market = "市场", PAGE_craft = "制造", PAGE_lists = "购物清单", PAGE_ledger = "账本", PAGE_gear = "设置", PAGE_news = "新内容", PAGE_welcome = "欢迎",
+	SOLD_DAY = "每日售出", S_tipSold = "每日售出数量", WEB_OLD = "这些价格已超过一小时。新价格来自扫描或其他玩家。", PAGE_home = "概览", HELLO = "你好，%s！", MY_GOLD = "你的金币", LAST_DAYS = "最近 14 天", SEE_ALL = "显示全部", TREND = "走势", PAGE_buy = "购买", PAGE_sell = "出售", PAGE_mine = "我的拍卖", PAGE_market = "市场", PAGE_craft = "制造", PAGE_lists = "购物清单", PAGE_ledger = "账本", PAGE_gear = "设置", PAGE_news = "新内容", PAGE_welcome = "欢迎",
 	ITEM = "物品", AMOUNT = "数量", PRICE = "价格", CHEAPEST = "最低价", USUAL = "平时价格", OF_USUAL = "占平时", FOR_SALE = "在售", VENDOR = "商人收购价", CRAFT_COST = "制造成本", UPDATED = "更新", NOT_LISTED = "无", NOT_SEEN = "在此拍卖行从未见过",
 	TIME_LEFT = "剩余时间", BAND_SHORT = "不到30分钟", BAND_MEDIUM = "不到2小时", BAND_LONG = "不到12小时", BAND_VERYLONG = "超过12小时", STATE = "状态", TOTAL = "合计", LEVEL = "等级",
 
 	SCAN = "立即扫描", SCAN_TIP = "读取拍卖行的全部价格。游戏每15分钟为每个账号提供一次完整列表。其间由快速扫描读取搜索的所有页面。", SCAN_WAIT = "距下次完整扫描还有%s", SCANNING_FULL = "完整扫描 ...", SCANNING_QUICK = "快速扫描 ...",
 	SCAN_DONE = "完整扫描完成：%s个拍卖。", SCAN_DONE_QUICK = "快速扫描完成：%s种物品。", SCAN_FAILED = "拍卖行没有回应。稍后会自动重试。", SCAN_STOPPED = "扫描已停止。",
 	NEED_AH = "只能在拍卖师处使用。", BUSY = "拍卖行正忙，请稍后再点一次。", GAME_WINDOW = "默认窗口", GAME_WINDOW_TIP = "显示游戏自带的拍卖行窗口。点一下即可返回这里。",
-	DATA_AGE = "价格：%s", PLAYERS = "已连接玩家", SYNC = "实时同步", SYNC_ON = "已连接%d人", SYNC_ALONE = "没有其他人在线", SYNC_SENDING = "正在发送价格", SYNC_RECEIVING = "正在接收价格：%d%%", SYNC_LAST = "上次接收", SYNC_COUNT = "已接收价格", SYNC_GOT = "来自%s的新价格，扫描于%s。",
+	DATA_AGE = "价格：%s", PLAYERS = "已连接玩家", SYNC = "实时同步", SYNC_ON = "在线玩家：%d", SYNC_ALONE = "没有其他人在线", SYNC_SENDING = "正在发送价格", SYNC_RECEIVING = "正在接收价格：%d%%", SYNC_LAST = "上次接收", SYNC_COUNT = "已接收价格", SYNC_GOT = "来自%s的新价格，扫描于%s。",
 	SYNC_STATE_on = "正在与此拍卖行的其他玩家共享价格。", SYNC_STATE_alone = "已就绪。尚未发现其他使用 AuctionKing 的玩家。", SYNC_STATE_wait = "连接中 ...", SYNC_STATE_off = "已在设置中关闭。",
 	NO_HISTORY = "还没有价格历史。每次扫描都会增加。",
 
-	SEARCH = "搜索", SEARCH_HINT = "物品名称", SEARCHING = "搜索中 ...", SEARCH_START = "输入名称或选择分类。", NO_RESULTS = "没有找到。", ALL_CLASSES = "所有分类", ALL_TYPES = "所有类型", ALL_QUALITIES = "所有品质", USABLE = "仅可用物品", RESULTS = "%s个结果", STORED = "已存价格：%s种物品", NO_DATA = "还没有价格。去一次拍卖师那里，扫描会自动开始。",
+	SEARCH = "搜索", SEARCH_HINT = "物品名称", SEARCHING = "搜索中 ...", SEARCH_START = "输入名称或选择分类。", NO_RESULTS = "没有找到。", ALL_CLASSES = "所有分类", STORED_NOW = "已知价格，搜索中 ...", ALL_QUALITIES = "所有品质", USABLE = "仅可用物品", RESULTS = "%s个结果", STORED = "已存价格：%s种物品", NO_DATA = "还没有价格。去一次拍卖师那里，扫描会自动开始。",
 	OFFERS = "%d个报价", NO_OFFERS = "目前没有人出售。", OFFERS_AWAY = "实时报价需在拍卖师处查看。", YOURS = "你的", ONLY_BID = "仅竞标：", REFRESH = "刷新",
 	BUY = "购买", BID = "竞标", BUY_NOW = "立即购买", BUY_ONE = "购买此拍卖", BID_ONE = "提交此竞标", ASKING_PRICE = "正在查询最终价格 ...", QUOTE = "%s个，平均每个%s", ONLY_LEFT = "仅有%s个在售", CHOSEN = "已选：%s个，共%s", CHOOSE_OFFER = "请在左侧选择报价。",
 	WARN_HIGH = "注意：这是平时价格的%d%%（%s）。", NO_MONEY = "你的金币不够。", BOUGHT = "完成。物品已寄到邮箱。", BUY_FAILED = "没有成功。报价可能已经没了。", ADD_TO_LIST = "加入购物清单", ADDED = "%s已加入\"%s\"。",
@@ -47,16 +47,16 @@ local L = {
 	DAYS_1 = "今天", DAYS_7 = "7天", DAYS_30 = "30天", DAYS_ALL = "全部", EARNED = "收入", SPENT = "支出", FEES = "保证金", BALANCE = "结余", KIND_SALE = "售出", KIND_BUY = "购入", KIND_FEE = "保证金", MONEY = "金额", CHARACTER = "角色", WHEN = "时间", LEDGER_EMPTY = "还没有记录。打开邮箱时会记入售出。", LEDGER_OFF = "账本已在设置中关闭。",
 
 	HEAD_GENERAL = "通用", HEAD_SCANNING = "市场数据", HEAD_SYNC = "实时同步", HEAD_TOOLTIPS = "鼠标提示", HEAD_SELLING = "出售", HEAD_BUYING = "购买", HEAD_DEALS = "特价", HEAD_CRAFTING = "制造", HEAD_DATA = "已存数据",
-	S_replace = "替换游戏的拍卖行窗口", D_replace = "关闭后，可用默认窗口上方的按钮打开 AuctionKing。", S_startPage = "首页", S_keepPage = "改为打开上次使用的页面", S_scale = "大小", S_opacity = "背景不透明度", S_accent = "颜色", S_coinIcons = "用图标显示钱币", S_sound = "点击音效", S_minimap = "小地图按钮",
+	S_replace = "替换游戏的拍卖行窗口", D_replace = "关闭后，可用默认窗口上方的按钮打开 AuctionKing。", S_startPage = "首页", S_keepPage = "改为打开上次使用的页面", S_scale = "大小", S_opacity = "背景不透明度", S_theme = "主题", S_animations = "动画", THEME_COLOR = "主题颜色", THEME_royal = "皇家金辉", THEME_emerald = "翡翠森林", THEME_ember = "烈焰之心", THEME_frost = "冰封群峰", THEME_arcane = "奥术法阵", THEME_lion = "雄狮城堡", THEME_warband = "战争营地", THEME_tavern = "老酒馆", S_accent = "颜色", S_coinIcons = "用图标显示钱币", S_sound = "点击音效", S_minimap = "小地图按钮",
 	S_autoScan = "在拍卖师处自动扫描", D_autoScan = "每次到访都会开始完整扫描。游戏允许每15分钟一次。", S_rescan = "窗口打开时持续扫描", S_quickScan = "其间进行快速扫描", D_quickScan = "完整扫描需要等待时，读取搜索的所有页面。", S_quickEvery = "价格早于此时间则快速扫描", S_speed = "处理速度", SPEED_1 = "温和", SPEED_2 = "普通", SPEED_3 = "快速", S_scanChat = "扫描后在聊天中提示",
-	S_sync = "与谁共享价格", SYNC_all = "我的拍卖行的所有玩家", SYNC_guild = "仅我的公会", SYNC_off = "不共享", S_syncSend = "发送我的价格", D_syncSend = "只通过隐藏的插件频道发送价格和数量。", S_syncReceive = "接收他人的价格", S_syncGuard = "忽略不可能的价格", D_syncGuard = "高于或低于已知价格20倍的价格不会采用。", S_syncCombat = "战斗中也发送", S_syncChat = "收到新价格时在聊天中提示",
+	S_sync = "与谁共享价格", SYNC_all = "我的拍卖行的所有玩家", SYNC_guild = "仅我的公会", SYNC_off = "不共享", S_syncFriends = "也通过好友和队伍", D_syncFriends = "使用此插件的好友和队友也会直接收到价格，这样可以连接不同服务器的玩家。", S_syncSend = "发送我的价格", D_syncSend = "只通过隐藏的插件频道发送价格和数量。", S_syncReceive = "接收他人的价格", S_syncGuard = "忽略不可能的价格", D_syncGuard = "高于或低于已知价格20倍的价格不会采用。", S_syncCombat = "战斗中也发送", S_syncChat = "收到新价格时在聊天中提示",
 	S_tip = "在物品提示中显示价格", S_tipMin = "最低价", S_tipUsual = "平时价格", S_tipCount = "在售数量", S_tipStack = "按住Shift显示整组价格", S_tipVendor = "商人收购价", S_tipCraft = "制造成本", S_tipAge = "价格的时间",
 	S_undercut = "建议价格", UNDERCUT_copper = "低于最低价，固定金额", UNDERCUT_percent = "低于最低价，按百分比", UNDERCUT_match = "与最低价相同", S_undercutCopper = "降低金额", S_undercutPercent = "降低百分比", S_matchGoods = "材料从不压价", D_matchGoods = "可堆叠的物品，相同价格就够了。", S_duration = "时限", S_fallback = "无人出售该物品时", D_fallback = "此时建议平时价格的这个比例。", S_floorVendor = "建议价不低于商人收购价", S_warnLow = "低于平时价格的此比例时警告", S_fullStack = "默认使用全部数量", S_nextItem = "出售后转到下一件物品", S_confirmPost = "创建拍卖前总是询问",
 	S_warnSellVendor = "商人出价更高时警告", D_warnSellVendor = "创建收益低于商人的拍卖前会询问。", S_warnBuyVendor = "商人售价更低时警告", D_warnBuyVendor = "包括常见商品和你在商人处见过的所有物品。",
 	S_confirmBuy = "购买单个拍卖前询问", D_confirmBuy = "材料总会先显示最终价格。", S_warnHigh = "高于平时价格的此比例时警告",
 	S_dealPercent = "不超过平时价格的此比例", S_dealProfit = "至少这么多利润", S_dealCount = "至少这么多在售", S_dealVendor = "包含商人收购价更高的报价",
 	S_matsCraft = "按自制材料计算", D_matsCraft = "当制造材料比购买便宜时。", S_cut = "拍卖行抽成",
-	S_history = "价格历史保留", S_ledger = "记录账本", S_ledgerDays = "账本记录保留", DATA_INFO = "此拍卖行：已知%s种物品，%s种在售，更新于%s。", DELETE_DATA = "删除此拍卖行的价格", DELETE_DATA_SUB = "价格和历史将被清除。", RESET = "重置所有设置", RESET_SUB = "价格、清单和账本会保留。", RELOAD_NOTE = "重新载入界面后显示新颜色。", RELOAD = "立即重载", OWN_COLOR = "自选颜色", VERSION = "版本 %s",
+	S_history = "价格历史保留", S_ledger = "记录账本", S_ledgerDays = "账本记录保留", DATA_INFO = "此拍卖行：已知%s种物品，%s种在售，更新于%s。", DELETE_DATA = "删除此拍卖行的价格", DELETE_DATA_SUB = "价格和历史将被清除。", RESET = "重置所有设置", RESET_SUB = "价格、清单和账本会保留。", OWN_COLOR = "自选颜色", VERSION = "版本 %s",
 
 	WELCOME = "你的新拍卖行。在每个拍卖师处都会自动打开。", W_START = "开始",
 	W_SCAN = "价格始终最新", W_SCAN_TEXT = "每次拜访拍卖师都会扫描整个市场。你能看到平时价格、历史和数据的时间。",
@@ -67,6 +67,7 @@ local L = {
 	W_LEDGER = "金币一目了然", W_LEDGER_TEXT = "账本显示你的收入和支出。购物清单知道还缺什么。",
 	W_OTHERS = "你在使用其他拍卖行插件吗？请关闭它们，否则会打开多个窗口，扫描也会互相干扰。",
 
+	PAGE_mastercraft = "Mastercraft", MC_SCAN = "扫描价格", MC_STOP = "停止扫描", MC_SCAN_TIP = "启动 Mastercraft 的价格扫描，与标准窗口上的标签相同。AuctionKing 的快速扫描会在此期间等待。", MC_TRACKER = "物品清单", MC_TRACKER_TIP = "在此窗口旁显示或隐藏 Mastercraft 的清单。", MC_FOR = "用于", MC_ABOUT = "清单中还缺少的物品和实时价格。点击物品即可购买。", MC_EMPTY = "你在 Mastercraft 中的清单是空的。在那里追踪配方或物品，它就会出现在这里。", MC_NEED = "需要插件 Mastercraft。", MC_home = "主页", MC_professions = "专业", MC_crafters = "工匠", MC_gold = "金币", MC_codex = "图鉴", MC_suggestions = "建议", MC_cooldowns = "冷却", MC_alts = "小号",
 	MINIMAP_CLICK = "点击：打开 AuctionKing", MINIMAP_RIGHT = "右键：设置",
 	SLASH_HELP = "命令：", SLASH_OPEN = "打开窗口", SLASH_SCAN = "扫描拍卖行", SLASH_WORD = "<物品>", SLASH_SEARCH = "搜索物品",
 }

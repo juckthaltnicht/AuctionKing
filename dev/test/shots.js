@@ -1,8 +1,9 @@
-/* Pictures of all pages. node dev/test/shots.js <folder> [locale] [page,page] */
+/* Pictures of all pages. node dev/test/shots.js <folder> [locale] [page,page] [theme] */
 'use strict';
 const path = require('path'), { bytes } = require('./wow.js'), paint = require('./paint.js'), demo = require('./demo.js');
 const out = process.argv[2], locale = process.argv[3] || 'deDE', only = process.argv[4] && process.argv[4].split(',');
 const w = demo({ locale, bis: true }), lua = (c) => w.lua(bytes('local _, ns = ... ' + c)), shots = [], win = () => w.G.get('AuctionKingWindow');
+if (process.argv[5]) { lua(`ns.Set("theme", "${process.argv[5]}")`); w.wait(1); }
 const L = (k) => Buffer.from(w.get('L', k), 'latin1').toString('utf8');
 const press = (t, root) => { const b = w.byText(root || win(), t); if (!b) throw new Error('no ' + t); w.click(b); w.wait(1); };
 const shot = (name, code, then) => { if (only && !only.includes(name)) return; lua(code); w.wait(1.5); if (then) then(); shots.push({ file: path.join(out, name + '.png'), ops: w.scene(), x: 113, y: 14, w: 1140, h: 740 }); };
