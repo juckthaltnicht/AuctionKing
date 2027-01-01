@@ -89,6 +89,16 @@ local function slot()
 	end
 end
 
+-- "none": no companion, "off": not wanted, "wait": nothing came yet, "on", "old": it seems not to run. Second value: the time of the last list
+function Web.State()
+	local C, at = C_AddOns, P.house and P.house.web
+	if not ns.db.web then return "off" end
+	if not (C and C.DoesAddOnExist and C.DoesAddOnExist(SLOT .. 1)) then return "none" end
+	local t = Web.tried
+	if t and not t.fresh and (not at or ns.Now() - at > 2 * HOUR) then return at and "old" or "wait", at end
+	return at and "on" or "wait", at
+end
+
 -- Older than an hour, although the companion or other players could have brought something newer
 function Web.Old() return P.house ~= nil and P.house.at > 0 and ns.Now() - P.house.at > HOUR end
 
@@ -114,7 +124,7 @@ function Web.Look(test)
 	local data = type(AuctionKingData) == "table" and AuctionKingData[id]
 	if type(data) == "table" and data ~= before then Web.tried.data = data.at end
 	if ok and loaded and type(data) == "table" and data ~= before and type(data.at) == "number" and data.at > (house.web or 0) then
-		misses, nextTry = 0, GetTime() + 300
+		misses, nextTry, Web.tried.fresh = 0, GetTime() + 300, true
 		Web.Load()
 	else
 		-- The companion does not run, or the site has nothing new yet: ask less and less often.

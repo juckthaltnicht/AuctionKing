@@ -3,6 +3,7 @@
 const { client, bytes } = require('./wow.js'), { ITEMS } = require('./house.js');
 module.exports = (o = {}) => {
   const w = client(o), lua = (c) => w.lua(bytes('local _, ns = ... ' + c));
+  if (o.before) w.lua(bytes(o.before));
   w.start(); w.wait(1);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const day = Math.floor((w.server + w.now) / 86400);

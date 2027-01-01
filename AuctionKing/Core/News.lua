@@ -3,6 +3,19 @@ local _, ns = ...
 
 ns.News = {
 	{
+		version = "1.6.0",
+		enUS = { "AuctionKing asks once whether you want hourly prices and shows you how in three steps.", "The overview and the settings show whether the hourly prices arrive.", "The companion program has its own window in English and can start with Windows if you like." },
+		deDE = { "AuctionKing fragt einmal, ob du stündliche Preise möchtest, und zeigt dir den Weg in drei Schritten.", "Übersicht und Einstellungen zeigen, ob die stündlichen Preise ankommen.", "Das Begleitprogramm hat ein eigenes Fenster auf Englisch und startet auf Wunsch mit Windows." },
+		frFR = { "AuctionKing demande une seule fois si vous voulez des prix horaires et vous guide en trois étapes.", "L'aperçu et les réglages montrent si les prix horaires arrivent.", "Le programme compagnon a sa propre fenêtre en anglais et démarre avec Windows si vous le souhaitez." },
+		esES = { "AuctionKing pregunta una sola vez si quieres precios por hora y te guía en tres pasos.", "El resumen y los ajustes muestran si llegan los precios por hora.", "El programa auxiliar tiene su propia ventana en inglés y puede iniciarse con Windows si quieres." },
+		itIT = { "AuctionKing chiede una sola volta se vuoi i prezzi orari e ti guida in tre passi.", "La panoramica e le impostazioni mostrano se i prezzi orari arrivano.", "Il programma di supporto ha una propria finestra in inglese e, se vuoi, si avvia con Windows." },
+		ptBR = { "O AuctionKing pergunta uma única vez se você quer preços por hora e mostra como em três passos.", "A visão geral e as configurações mostram se os preços por hora chegam.", "O programa auxiliar tem janela própria em inglês e pode iniciar com o Windows, se você quiser." },
+		ruRU = { "AuctionKing один раз спросит, нужны ли вам ежечасные цены, и покажет настройку в три шага.", "Обзор и настройки показывают, приходят ли ежечасные цены.", "У программы-помощника теперь своё окно на английском, и по желанию она запускается вместе с Windows." },
+		koKR = { "시간별 가격을 원하는지 한 번만 묻고 세 단계로 방법을 알려 줍니다.", "개요와 설정에서 시간별 가격이 들어오는지 볼 수 있습니다.", "도우미 프로그램에 영어로 된 창이 생겼으며 원하면 Windows와 함께 시작됩니다." },
+		zhCN = { "AuctionKing 只询问一次你是否需要每小时价格，并用三个步骤告诉你怎么做。", "概览和设置会显示每小时价格是否到达。", "辅助程序有了自己的英文窗口，并可按需随 Windows 启动。" },
+		zhTW = { "AuctionKing 只詢問一次你是否需要每小時價格，並用三個步驟告訴你怎麼做。", "總覽和設定會顯示每小時價格是否送達。", "輔助程式有了自己的英文視窗，並可依需求隨 Windows 啟動。" },
+	},
+	{
 		version = "1.5.0",
 		enUS = { "Hourly prices of Forever AH come in while you play, wherever you are. They need the optional companion program for Windows, no account.", "The newest prices always win: your scan, the scan of another player, or Forever AH.", "Items that are sold out no longer stay listed after a list from another player." },
 		deDE = { "Stündliche Preise von Forever AH kommen beim Spielen an, egal wo du bist. Dafür braucht es das optionale Begleitprogramm für Windows, ohne Anmeldung.", "Die neuesten Preise gewinnen immer: dein Scan, der Scan eines anderen Spielers oder Forever AH.", "Ausverkaufte Gegenstände bleiben nach einer Liste von einem anderen Spieler nicht mehr stehen." },

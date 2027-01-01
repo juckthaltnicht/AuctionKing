@@ -9,6 +9,9 @@ const press = (t, root) => { const b = w.byText(root || win(), t); if (!b) throw
 const shot = (name, code, then) => { if (only && !only.includes(name)) return; lua(code); w.wait(1.5); if (then) then(); shots.push({ file: path.join(out, name + '.png'), ops: w.scene(), x: 113, y: 14, w: 1140, h: 740 }); };
 shot('home', 'ns.UI.Open("home")');
 shot('welcome', 'ns.UI.Open("welcome")');
+shot('hourly', 'ns.UI.Open("home") ns.UI.AskHourly()');
+shot('hourlyhow', 'ns.UI.Open("home") ns.UI.AskHourly(2)');
+lua('ns.UI.Show("home") ns.UI.AskHourly()'); press(L('H_NO'));
 shot('buy', 'ns.UI.SearchFor("")');
 const offers = 'ns.UI.ShowItem({ id = 14047 })';
 shot('offers', offers, () => press('20'));

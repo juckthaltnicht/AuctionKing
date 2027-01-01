@@ -219,6 +219,7 @@ function UI.Show(id)
 	if p.Open then p:Open() end
 	window:Update()
 	p:Refresh()
+	UI.OfferHourly()
 end
 
 function UI.Open(id)
@@ -605,6 +606,7 @@ function UI.Build()
 		table.sort(names)
 		if #names > 12 then names[13] = "..." end
 		if #names > 0 then GameTooltip:AddLine(table.concat(names, ", ", 1, math.min(#names, 13)), C.good[1], C.good[2], C.good[3], true) end
+		GameTooltip:AddLine((UI.HourlyState()), 0.75, 0.78, 0.85, true)
 		if S.last then GameTooltip:AddDoubleLine(L.SYNC_LAST, S.last.name .. ", " .. ns.Ago(S.last.at), 0.58, 0.62, 0.71, 1, 1, 1) end
 		GameTooltip:AddDoubleLine(L.SYNC_COUNT, ns.Number(S.got), 0.58, 0.62, 0.71, 1, 1, 1)
 		GameTooltip:Show()

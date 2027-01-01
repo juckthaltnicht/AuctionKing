@@ -40,6 +40,7 @@ ns.SettingsPage = {
 	{ "menu", "speed", { 1, 2, 3 }, "SPEED_" },
 	{ "toggle", "scanChat" },
 	{ "toggle", "web", desc = true },
+	{ "hourly", "hourly", show = "web" },
 	{ "header", "SYNC" },
 	{ "menu", "sync", { "all", "guild", "off" }, "SYNC_" },
 	{ "toggle", "syncFriends", desc = true, show = "sync=all" },

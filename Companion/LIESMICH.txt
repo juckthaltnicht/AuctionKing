@@ -1,0 +1,40 @@
+﻿AuctionKing Companion
+
+Bringt die stündlichen Preise deines Auktionshauses ins laufende WoW Forever, auch weit weg vom Auktionshaus.
+Add-ons dürfen nicht ins Internet, deshalb übernimmt das dieses kleine Programm. Kein Konto, kein Passwort, kein Schlüssel.
+AuctionKing funktioniert auch ohne. Ein Spieler mit diesem Programm versorgt alle mit, die mit ihm verbunden sind.
+Das Programm selbst ist auf Englisch.
+
+Starten
+1. Installiere das Add-on AuctionKing und logge dich einmal ein und wieder aus. So kennt das Programm dein Auktionshaus.
+2. Entpacke diese ZIP-Datei in einen beliebigen Ordner.
+3. Doppelklicke auf AuctionKing-Companion.cmd.
+4. Beende das Spiel ganz. Sobald im Fenster "Ready" steht, starte es wieder. Das ist nur beim ersten Mal nötig.
+
+Windows warnt beim ersten Start vielleicht, weil das Programm kostenlos und nicht signiert ist. Wenn du ihm vertraust,
+wähle "Weitere Informationen" und "Trotzdem ausführen". Alles ist lesbarer Text: Öffne die .ps1-Dateien im Editor.
+
+Das Fenster
+"Hide, keep running" legt es neben die Uhr. Ein Doppelklick auf das Bild dort öffnet es wieder.
+"Start with Windows" (mit Windows starten) ist aus, bis du es einschaltest. Ausschalten geht jederzeit an derselben Stelle.
+"Quit" beendet das Programm, bis du es wieder startest.
+"Change..." hilft, wenn das Spiel nicht gefunden wurde.
+
+Was es auf deinem PC macht
+- Es liest Preise von forever-ah.com, sonst nichts. Über dich, deine Charaktere oder dein Konto wird nichts gesendet.
+- Es liest die gespeicherten Daten von AuctionKing, um deine Auktionshäuser zu kennen.
+- Es schreibt in die Ordner AuctionKing_Live1 bis AuctionKing_Live12 neben dem Add-on.
+- Seine Einstellungen liegen in %LOCALAPPDATA%\AuctionKing. Mit "Start with Windows" liegt dort auch eine Kopie des
+  Programms, dazu kommt eine Verknüpfung in deinem Autostart-Ordner.
+
+Aktualisieren: im alten auf "Quit" klicken, dann das neue starten.
+Entfernen: "Start with Windows" ausschalten, "Quit" klicken, diesen Ordner, die Ordner AuctionKing_Live1 bis 12 und
+%LOCALAPPDATA%\AuctionKing löschen.
+
+Prüfen im Spiel: /ak data
+
+Ohne Fenster, in der Konsole:
+powershell -ExecutionPolicy Bypass -File AuctionKing-Companion.ps1 -Game "D:\World of Warcraft\_forever_"
+
+Quelle der Preise: Forever AH (https://forever-ah.com), Daten: Blizzard Battle.net API.
+AuctionKing ist ein Fanprojekt und gehört nicht zu Forever AH oder Blizzard Entertainment.

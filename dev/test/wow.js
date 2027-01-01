@@ -164,7 +164,7 @@ function client(opts = {}) {
   w.enter = (f) => run(f, 'OnEnter'); w.leave = (f) => run(f, 'OnLeave'); w.run = run; w.visible = visible;
   w.type = (e, t) => { w.focus = e; run(e, 'OnEditFocusGained'); e.text = t; run(e, 'OnTextChanged', true); };
   // opts.greet: show the window that opens after an installation or update
-  w.start = () => { w.fire('ADDON_LOADED', 'AuctionKing'); if (!opts.greet) w.lua('AuctionKingDB.seen = C_AddOns.GetAddOnMetadata("AuctionKing", "Version")'); w.fire('PLAYER_LOGIN'); w.fire('PLAYER_ENTERING_WORLD', true, false); };
+  w.start = () => { w.fire('ADDON_LOADED', 'AuctionKing'); if (!opts.greet) w.lua('AuctionKingDB.hourlyAsked = true AuctionKingDB.seen = C_AddOns.GetAddOnMetadata("AuctionKing", "Version")'); w.fire('PLAYER_LOGIN'); w.fire('PLAYER_ENTERING_WORLD', true, false); };
   w.each = (f, fn) => { fn(f); f.regions.forEach((r) => fn(r)); f.kids.forEach((k) => w.each(k, fn)); };
   w.byText = (root, text) => { let hit; w.each(root, (r) => { if (!hit && r.kind === 'FontString' && utf8(r.text) === text && visible(r)) hit = r; }); return hit && hit.parent; };
 

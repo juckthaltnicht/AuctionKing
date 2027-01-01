@@ -1,4 +1,4 @@
-AuctionKing 1.5.0
+AuctionKing 1.6.0
 
 A new auction house window for World of Warcraft. It opens by itself at every auctioneer.
 
@@ -7,6 +7,7 @@ A new auction house window for World of Warcraft. It opens by itself at every au
 /ak <item>     searches for an item
 /ak news       shows what is new
 /ak sync       shows who is connected and how, for questions about the sync
+/ak data       shows whether the hourly prices arrive
 
 Switch off other auction house add-ons, otherwise several windows open.
 The game hands out the complete price list once every 15 minutes per account. A quick scan fills the gaps.

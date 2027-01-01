@@ -1,33 +1,35 @@
 ﻿<#
 AuctionKing companion: brings the hourly prices of Forever AH (https://forever-ah.com) into the running game.
 Nothing to sign up for and no key. It only reads from forever-ah.com, about one request a second, and only writes into
-the folders AuctionKing_Live1 ... 12 of the game. Nothing is installed, nothing starts on its own. Ctrl+C or closing
-the window ends it. Nothing about you, your characters or your account is sent.
+the folders AuctionKing_Live1 ... 12 of the game. Nothing about you, your characters or your account is sent.
+AuctionKing-Companion.cmd opens it with a window (AuctionKing-Window.ps1). Started on its own it writes to the console,
+Ctrl+C ends it.
 
   -Game    folder of the game, e.g. "D:\World of Warcraft\_forever_"   (found automatically if left out)
   -Houses  e.g. "eu:111,eu:117"   (left out: the auction houses AuctionKing knows from your characters)
   -AddOns  another folder to write to, for tests
   -Once    one round, then end
   -Test    port of a stand-in for the site on this PC, for tests
+  -Status  a table the window reads: state, text, at, count, done, total, next, folder
 #>
-param([string]$Game, [string]$Houses, [string]$AddOns, [switch]$Once, [int]$Test)
+param([string]$Game, [string]$Houses, [string]$AddOns, [switch]$Once, [int]$Test, [hashtable]$Status)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $Site = 'https://forever-ah.com'; $PauseMs = 1100
 if ($Test) { $Site = "http://127.0.0.1:$Test"; $PauseMs = 1 }
-$Agent = 'AuctionKing-Companion/1.5 (+https://github.com/juckthaltnicht/AuctionKing)'
+$Agent = 'AuctionKing-Companion/1.6 (+https://github.com/juckthaltnicht/AuctionKing)'
 $Slots = 12
 $Regions = @{ us = 1; kr = 2; eu = 3; tw = 4 }
 # Rule set of the realm and faction -> number of the auction house, as in Core\Web.lua
 $Known = @{ '14A' = 110; '14H' = 113; '14N' = 116; '15A' = 111; '15H' = 114; '15N' = 117; '16A' = 119; '16H' = 120; '16N' = 121; '18A' = 123; '18H' = 124; '18N' = 125 }
 
-$de = [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'de'
-function Say([string]$english, [string]$german, [string]$color = 'Gray') {
-  $text = $english; if ($de) { $text = $german }
+function Say([string]$text, [string]$color = 'Gray') {
   Write-Host ((Get-Date).ToString('HH:mm:ss') + '  ' + $text) -ForegroundColor $color
 }
-function Quit([string]$english, [string]$german) { Say $english $german 'Red'; exit 1 }
+# For the window. States: start, nogame, nohouse, load, ready, late (did not work, tried again), busy (runs already)
+function Tell([string]$state, [string]$text) { if ($Status) { $Status.text = $text; $Status.state = $state } }
+function Quit([string]$text, [string]$state = 'nogame') { Say $text 'Red'; Tell $state $text; exit 1 }
 
 function Find-Game {
   $try = New-Object System.Collections.Generic.List[string]
@@ -77,12 +79,12 @@ function Get-Json([string]$path) {
           $e.Response.Dispose(); break
         }
       }
-      if ($code -ge 400 -and $code -lt 500 -and $code -ne 429 -and $code -ne 408) { Say "Forever AH refused ($code): $path" "Forever AH hat abgelehnt ($code): $path" 'Yellow'; return $null }
+      if ($code -ge 400 -and $code -lt 500 -and $code -ne 429 -and $code -ne 408) { Say "Forever AH refused ($code): $path" 'Yellow'; return $null }
     }
     if ($Test) { $pause = 0 }
     if ($i -lt 4) { Start-Sleep -Seconds $pause }
   }
-  Say 'Forever AH does not answer at the moment.' 'Forever AH antwortet gerade nicht.' 'Yellow'
+  Say 'Forever AH does not answer at the moment.' 'Yellow'
   return $null
 }
 function Get-Whole($value) { if ($null -eq $value) { return [long]0 }; $n = [double]$value; if ($n -gt 0 -and $n -lt 1e12) { return [long][Math]::Round($n) }; return [long]0 }
@@ -111,7 +113,8 @@ function Get-Market([string]$k, [int]$key) {
       }
       $p.page++
       if ($rows.Count -lt 200 -or $p.page * 200 -ge $p.total) { break }
-      if ($p.page % 10 -eq 0) { Say "  $($p.rows.Count) of $($p.total) items" "  $($p.rows.Count) von $($p.total) Gegenständen" }
+      if ($Status) { $Status.total = $p.total; $Status.done = [Math]::Min($p.total, $p.page * 200) }
+      if ($p.page % 10 -eq 0) { Say "  $($p.rows.Count) of $($p.total) items" }
     }
     $Partial.Remove($k)
     if ($again) { continue }
@@ -120,7 +123,7 @@ function Get-Market([string]$k, [int]$key) {
     # that a scan made in between stays. Rows from an earlier hour are not for sale any more.
     $at = $p.asOf; $listed = 0; $gone = 0
     foreach ($r in $p.rows.Values) { if ($r[0] -gt 0 -and $r[2] -gt 0) { if ($r[3] -lt $p.asOf - 1800) { $gone++ } else { $listed++; if ($r[3] -lt $at) { $at = $r[3] } } } }
-    if ($listed -eq 0 -or $gone -gt $listed * 0.15) { Say 'Forever AH is still working on the new list.' 'Forever AH arbeitet noch an der neuen Liste.' 'Yellow'; return $null }
+    if ($listed -eq 0 -or $gone -gt $listed * 0.15) { Say 'Forever AH is still working on the new list.' 'Yellow'; return $null }
     $b = New-Object Text.StringBuilder
     foreach ($id in ($p.rows.Keys | Sort-Object)) {
       $r = $p.rows[$id]
@@ -189,7 +192,7 @@ function Read-Slots {
 function Get-Wanted {
   $list = @{}
   if ($Houses) {
-    foreach ($part in $Houses -split '[,; ]+') { if ($part -match '^(us|kr|eu|tw):(\d{1,5})$') { $list["$($Regions[$Matches[1]]):$([int]$Matches[2])"] = $true } elseif ($part) { Quit "Unknown house: $part (example: eu:111)" "Unbekanntes Haus: $part (Beispiel: eu:111)" } }
+    foreach ($part in $Houses -split '[,; ]+') { if ($part -match '^(us|kr|eu|tw):(\d{1,5})$') { $list["$($Regions[$Matches[1]]):$([int]$Matches[2])"] = $true } elseif ($part) { Quit "Unknown house: $part (example: eu:111)" } }
   } elseif ($Game) {
     foreach ($f in @(Get-ChildItem -Path (Join-Path $Game 'WTF\Account\*\SavedVariables\AuctionKing.lua') -ErrorAction SilentlyContinue)) {
       foreach ($m in [regex]::Matches([IO.File]::ReadAllText($f.FullName), '\["([1-4])-(\d+)-([AHN])"\]\s*=\s*\{')) {
@@ -204,26 +207,27 @@ function Get-Wanted {
 $one = New-Object Threading.Mutex($false, ("Local\AuctionKingCompanion" + $(if ($Test) { $Test })))
 $mine = $false
 try { $mine = $one.WaitOne(0) } catch [Threading.AbandonedMutexException] { $mine = $true }
-if (-not $mine) { Quit 'The companion is already running.' 'Das Begleitprogramm läuft schon.' }
+if (-not $mine) { Quit 'The companion is already running.' 'busy' }
 try {
   if (-not $Game -and -not $AddOns) { $Game = Find-Game }
   if ($Game -and (Test-Path -LiteralPath (Join-Path $Game '_forever_'))) { $Game = Join-Path $Game '_forever_' }
   if (-not $AddOns) {
-    if (-not $Game) { Quit 'WoW Forever with AuctionKing was not found. Start again with -Game "D:\World of Warcraft\_forever_"' 'WoW Forever mit AuctionKing wurde nicht gefunden. Starte neu mit -Game "D:\World of Warcraft\_forever_"' }
+    if (-not $Game) { Quit 'WoW Forever with AuctionKing was not found. Start again with -Game "D:\World of Warcraft\_forever_"' }
     $AddOns = Join-Path $Game 'Interface\AddOns'
-    if (-not (Test-Path -LiteralPath (Join-Path $AddOns 'AuctionKing\AuctionKing.toc'))) { Quit "AuctionKing is not installed in $AddOns" "AuctionKing ist nicht installiert in $AddOns" }
-  } elseif (-not (Test-Path -LiteralPath $AddOns)) { Quit "No such folder: $AddOns" "Diesen Ordner gibt es nicht: $AddOns" }
+    if (-not (Test-Path -LiteralPath (Join-Path $AddOns 'AuctionKing\AuctionKing.toc'))) { Quit "AuctionKing is not installed in $AddOns" }
+  } elseif (-not (Test-Path -LiteralPath $AddOns)) { Quit "No such folder: $AddOns" }
   $AddOns = (Resolve-Path -LiteralPath $AddOns).ProviderPath
-  Say "AuctionKing companion. Prices: Forever AH (forever-ah.com), data: Blizzard Battle.net API. Ctrl+C ends it." 'AuctionKing-Begleitprogramm. Preise: Forever AH (forever-ah.com), Daten: Blizzard Battle.net API. Strg+C beendet es.' 'Yellow'
-  Say "Folder: $AddOns" "Ordner: $AddOns"
+  Say "AuctionKing companion. Prices: Forever AH (forever-ah.com), data: Blizzard Battle.net API. Ctrl+C ends it." 'Yellow'
+  Say "Folder: $AddOns"
+  if ($Status) { $Status.folder = $AddOns }
   $data = Read-Slots
   $failed = $false
   $start = $true # the folders are checked at every start
   while ($true) {
-    $wait = 300
+    $wait = 300; $how = 'late'
     try {
       $wanted = Get-Wanted
-      if ($wanted.Count -eq 0) { Say 'No auction house known yet: log in once with AuctionKing and log out, or use -Houses eu:111' 'Noch kein Auktionshaus bekannt: einmal mit AuctionKing ein- und ausloggen, oder -Houses eu:111 angeben' 'Yellow' }
+      if ($wanted.Count -eq 0) { $wait = 15; $failed = $true; $how = 'nohouse'; Say 'No auction house known yet: log in once with AuctionKing and log out, or use -Houses eu:111' 'Yellow' }
       else {
         $fresh = $false; $missing = 0; $next = [long]::MaxValue; $all = $null
         foreach ($k in @($data.Keys)) { if (-not $wanted.ContainsKey($k)) { $data.Remove($k) } }
@@ -234,9 +238,11 @@ try {
           if ($null -eq $all) { $missing++; break }
           $number, $house = $k -split ':'
           $h = @($all | Where-Object { $Regions[[string]$_.region] -eq [int]$number -and $_.house_id -eq [int]$house })[0]
-          if (-not $h) { Say "Forever AH does not know this house: $k" "Forever AH kennt dieses Haus nicht: $k" 'Yellow'; $missing++; continue }
+          if (-not $h) { Say "Forever AH does not know this house: $k" 'Yellow'; $missing++; continue }
           if ($data.ContainsKey($k) -and (Get-Unix $h.last_snapshot) -lt $data[$k].at + 1800) { $next = 0; continue } # the new list is not there yet
-          Say "$($h.region):${house}: loading new prices, about a minute" "$($h.region):${house}: lade neue Preise, etwa eine Minute"
+          Say "$($h.region):${house}: loading new prices, about a minute"
+          if ($Status) { $Status.done = 0; $Status.total = 0 }
+          Tell 'load' 'Loading new prices.'
           $watch = [Diagnostics.Stopwatch]::StartNew()
           $m = Get-Market $k ([int]$h.house_key)
           if ($null -eq $m) { $missing++; continue }
@@ -244,27 +250,33 @@ try {
           $m.region = [int]$number; $m.house = [int]$house
           $data[$k] = $m; $fresh = $true; $next = [Math]::Min($next, $m.at + 3600)
           $age = [Math]::Max(0, [Math]::Round(((Get-Now) - $m.at) / 60))
-          Say "$($h.region):${house}: $($m.count) items, $age min old, loaded in $([Math]::Round($watch.Elapsed.TotalSeconds)) s" "$($h.region):${house}: $($m.count) Gegenstände, $age Min. alt, geladen in $([Math]::Round($watch.Elapsed.TotalSeconds)) s" 'Green'
+          Say "$($h.region):${house}: $($m.count) items, $age min old, loaded in $([Math]::Round($watch.Elapsed.TotalSeconds)) s" 'Green'
         }
-        if ($missing) { $failed = $true; Say 'Not everything could be loaded, trying again later.' 'Nicht alles konnte geladen werden, neuer Versuch später.' 'Yellow' }
+        if ($missing) { $failed = $true; Say 'Not everything could be loaded, trying again later.' 'Yellow' }
         $lost = -not [IO.File]::Exists((Join-Path $AddOns "AuctionKing_Live$Slots\prices.lua"))
         if ($data.Count -and ($fresh -or $lost -or $start)) {
           $start = $false
           $new = Write-Slots $data
-          Say 'Written for the game.' 'Für das Spiel gespeichert.' 'Green'
-          if ($new -and @(Get-Process -Name 'Wow' -ErrorAction SilentlyContinue).Count) { Say 'First time: close the game completely and start it again once, so it knows the new folders.' 'Beim ersten Mal: das Spiel einmal ganz beenden und neu starten, damit es die neuen Ordner kennt.' 'Yellow' }
+          Say 'Written for the game.' 'Green'
+          if ($new -and @(Get-Process -Name 'Wow' -ErrorAction SilentlyContinue).Count) { Say 'First time: close the game completely and start it again once, so it knows the new folders.' 'Yellow' }
         }
         # Sleep until the next list is due, afterwards look every two minutes. A failed try is repeated soon.
+        if ($Status -and $data.Count) {
+          $Status.at = ($data.Values | ForEach-Object { $_.at } | Measure-Object -Minimum).Minimum
+          $Status.count = ($data.Values | ForEach-Object { [regex]::Matches($_.text, '(?m)^\d+:[1-9]').Count } | Measure-Object -Sum).Sum
+        }
+        if (-not $missing) { $how = 'ready' }
         $wait = [Math]::Max(120, [Math]::Min(3600, $next - (Get-Now)))
         if ($missing) { $wait = 120 }
       }
     } catch {
       $failed = $true
-      Say "Error: $($_.Exception.Message)" "Fehler: $($_.Exception.Message)" 'Red'
+      Say "Error: $($_.Exception.Message)" 'Red'
     }
     if ($Once) { if ($failed) { exit 1 }; break }
-    $when = (Get-Date).AddSeconds($wait).ToString('HH:mm')
-    Say "Next look at $when." "Nächster Blick um $when Uhr."
-    Start-Sleep -Seconds $wait
+    $until = (Get-Now) + $wait
+    if ($Status) { $Status.next = $until; Tell $how '' }
+    if ($wait -ge 60) { Say "Next look at $((Get-Date).AddSeconds($wait).ToString('HH:mm'))." }
+    while ((Get-Now) -lt $until) { Start-Sleep -Seconds 1 } # by the clock, so a PC that wakes up is not late
   }
 } finally { $one.ReleaseMutex(); $one.Dispose() }

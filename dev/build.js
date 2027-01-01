@@ -19,7 +19,8 @@ fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 const out = path.join(root, 'dist', `AuctionKing-${version}.zip`); fs.writeFileSync(out, data);
 
 // The companion is its own download: CurseForge takes no scripts, so it must never get into the add-on.
-const tool = path.join(root, 'Companion'), parts = fs.readdirSync(tool).filter((f) => /\.(ps1|cmd|txt)$/.test(f));
+const tool = path.join(root, 'Companion'), parts = fs.readdirSync(tool).filter((f) => /\.(ps1|cmd|txt|png)$/.test(f));
+if (!fs.readFileSync(path.join(tool, 'AuctionKing-Window.ps1'), 'utf8').includes(`$Version = '${version}'`)) throw new Error('the companion window has another version than ' + version);
 const crlf = (b) => new Uint8Array(Buffer.from(b.toString('latin1').replace(/\r?\n/g, '\r\n'), 'latin1')); // Windows wants its line ends, wherever this is built
-fs.writeFileSync(path.join(root, 'dist', `AuctionKing-Companion-${version}.zip`), zip(parts.map((f) => ({ name: 'AuctionKing-Companion/' + f, data: crlf(fs.readFileSync(path.join(tool, f))) })), (d) => new Uint8Array(zlib.deflateRawSync(d, { level: 9 }))));
+fs.writeFileSync(path.join(root, 'dist', `AuctionKing-Companion-${version}.zip`), zip(parts.map((f) => ({ name: 'AuctionKing-Companion/' + f, data: /\.png$/.test(f) ? new Uint8Array(fs.readFileSync(path.join(tool, f))) : crlf(fs.readFileSync(path.join(tool, f))) })), (d) => new Uint8Array(zlib.deflateRawSync(d, { level: 9 }))));
 console.log(out, files.length + ' files', (data.length / 1024).toFixed(0) + ' KB');

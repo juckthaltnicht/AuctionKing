@@ -111,7 +111,22 @@ function UI.Builders.gear(page)
 	end
 	for _, s in ipairs(ns.SettingsPage) do
 		local kind, key = s[1], s[2]
-		if kind == "header" then heads[key] = col:Head(L["HEAD_" .. key]) else
+		if kind == "header" then heads[key] = col:Head(L["HEAD_" .. key])
+		elseif kind == "hourly" then
+			local r = col:Row(40, condition(s.show))
+			local t = UI.Text(r, 12)
+			t:SetPoint("LEFT")
+			t:SetWidth(INNER - 270)
+			t:SetWordWrap(false)
+			local b = UI.Button(r, { text = L.H_HOW, width = 250, click = function() UI.AskHourly(2) end })
+			b:SetPoint("RIGHT")
+			r.parts[1] = { Refresh = function()
+				local words, color = UI.HourlyState()
+				t:SetText(words)
+				t:SetTextColor(unpack(color))
+				UI.Fit(t, INNER - 270, 12)
+			end }
+		else
 			local desc = s.desc and L["D_" .. key]
 			local r = col:Row(desc and 46 or 34, condition(s.show))
 			local t = UI.Text(r, 12)

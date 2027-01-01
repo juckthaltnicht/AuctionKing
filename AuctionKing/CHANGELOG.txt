@@ -1,3 +1,8 @@
+1.6.0
+- AuctionKing asks once whether you want hourly prices and shows you how in three steps.
+- The overview and the settings show whether the hourly prices arrive.
+- The companion program has its own window in English and can start with Windows if you like.
+
 1.5.0
 - Hourly prices of Forever AH come in while you play, wherever you are. They need the optional companion program for Windows, without an account. One player running it is enough for all who are connected.
 - The newest prices always win: your scan, the scan of another player, or Forever AH.

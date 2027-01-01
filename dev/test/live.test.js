@@ -71,3 +71,17 @@ test('a complete list from another player: what is missing in it is sold out', (
   lua(a, 'ns.Prices.house.items[999] = nil'); lua(b, 'ns.Prices.house.at = 1'); lua(a, `for id in pairs(ns.Prices.house.items) do local r = ns.Prices.Get(id) r.changed = 1 ns.Prices.house.items[id] = ("%d:%d:%d:%d:%d:%d"):format(r.min, r.market, r.count, r.seen, 1, r.ref) end`);
   lua(b, 'ns.Prices.house.at = 0'); net([a, b], 90); assert.equal(at(b), t - 60); assert.deepEqual(price(b, 999), [5, 0]); assert.deepEqual(price(b, 14047), [70, 7]);
 });
+
+/* The question about the hourly prices */
+const asks = (w) => !!w.byText(w.G.get('AuctionKingWindow'), Buffer.from(w.get('L', 'H_YES'), 'latin1').toString('utf8'));
+const press = (w, key) => { const b = w.byText(w.G.get('AuctionKingWindow'), Buffer.from(w.get('L', key), 'latin1').toString('utf8')); assert.ok(b, key); w.click(b); w.wait(1); };
+test('the hourly prices are offered once, after the welcome, never to those who have them', () => {
+  let w = client({ greet: true }); w.start(); w.wait(3); assert.equal(lua(w, 'return ns.UI.page'), 'welcome'); assert.ok(!asks(w)); lua(w, 'ns.UI.Show("home")'); w.wait(1); assert.ok(asks(w));
+  lua(w, 'ns.UI.window:Hide()'); w.wait(1); lua(w, 'ns.UI.Open("buy")'); w.wait(1); assert.ok(asks(w), 'no answer yet'); press(w, 'H_NO'); assert.ok(!asks(w)); lua(w, 'ns.UI.Show("home")'); w.wait(1); assert.ok(!asks(w)); assert.equal(lua(w, 'return AuctionKingDB.hourlyAsked'), true);
+  w = client({ greet: true }); w.start(); w.wait(3); lua(w, 'ns.UI.Show("home")'); w.wait(1); press(w, 'H_YES'); assert.ok(!asks(w)); press(w, 'H_DONE'); lua(w, 'ns.UI.Show("sell")'); w.wait(1); assert.ok(!asks(w));
+  w = up(12); lua(w, 'AuctionKingDB.hourlyAsked = nil ns.UI.Open("home")'); w.wait(1); assert.ok(!asks(w), 'has the companion');
+});
+test('the state of the hourly prices', () => {
+  const state = (w) => lua(w, 'return (ns.Web.State())'); assert.equal(state(up(0)), 'none'); let w = up(12, (x) => { x.file = { at: now(x) - 600, price: 5 }; }); assert.equal(state(w), 'wait'); w.wait(10); assert.equal(state(w), 'on');
+  w.wait(4 * 3600); assert.equal(state(w), 'old', 'the companion was closed'); lua(w, 'ns.db.web = false'); assert.equal(state(w), 'off'); w = up(12); w.wait(10); assert.equal(state(w), 'wait');
+});
